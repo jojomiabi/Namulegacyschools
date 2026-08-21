@@ -42,7 +42,7 @@ window.NamuCMS = (() => {
 
     async getUsage() {
       const usage = {mediaBytes:0,databaseBytes:null,mediaFiles:0,databaseError:null};
-      const {data:files,error:storageError}=await client.from("objects")
+      const {data:files,error:storageError}=await client.schema("storage").from("objects")
         .select("name,metadata").eq("bucket_id","school-images");
       if(!storageError && files){
         usage.mediaFiles=files.length;
@@ -110,6 +110,21 @@ window.NamuCMS = (() => {
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
       return await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+    },
+
+    async deleteStorageFileIfUnreferenced(url) {
+      if (!url) return;
+      const tables = [
+        ["posts", "featured_image"],
+        ["events", "image_url"],
+        ["gallery", "image_url"]
+      ];
+      for (const [table, column] of tables) {
+        const { data, error } = await client.from(table).select("id").eq(column, url).limit(1);
+        if (!error && data?.length) return false;
+      }
+      await this.deleteStorageFileFromUrl(url);
+      return true;
     },
 
     async deleteStorageFileFromUrl(url) {

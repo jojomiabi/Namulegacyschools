@@ -130,3 +130,20 @@ Public contact/admission forms write to `enquiries`. Visitors can submit but can
 - View actions open a clean responsive modal for posts, announcements, events, gallery items and enquiries.
 - Enquiry details provide direct email (`mailto:`) and phone actions. This opens the administrator's configured mail app; the website does not need to store an email password or SMTP credential.
 - For sending email without opening a mail app, a future server-side email provider can be connected through a secure backend/API.
+
+## Enquiry contact details
+
+The public Contact and Admissions forms map their actual field names into the `enquiries` table, including visitor/parent name, phone, email, subject and message. The admin Enquiries view exposes the full details and provides direct Email and Call actions. Email uses the administrator's mail client via `mailto:`; no mailbox password is stored by the website.
+
+
+## Enquiry handling fix
+Contact submissions now explicitly map name, phone, email, subject and message. Admission submissions preserve parent contact details plus child, DOB, class, session and the additional message in the enquiry record. The admin View modal renders the complete multiline submission and provides Email/Call actions.
+
+
+## Reliability / deployment
+
+The Supabase browser client is bundled into the site during the Vercel build from a pinned npm dependency (`@supabase/supabase-js` 2.114.0). The public/admin HTML pages do not depend on a runtime Supabase CDN.
+
+Run `npm install` then `npm run build` locally if you want to verify the bundle before deployment. Vercel runs the same build automatically.
+
+The `school-images` Storage bucket must be created in Supabase Storage as documented; the SQL schema intentionally does not create `storage.buckets`.

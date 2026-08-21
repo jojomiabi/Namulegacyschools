@@ -23,7 +23,7 @@
       <li><a href="index.html" aria-current="page">Home</a></li>
       <li><a href="about.html">About</a></li>
       <li><a href="admissions.html">Admissions</a></li>
-      <li><a href="news.html">News</a></li>
+      <li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li>
       <li><a href="gallery.html">Gallery</a></li>
       <li><a href="contact.html">Contact</a></li>
     </ul>
@@ -108,42 +108,20 @@
     </div>
   </section>
 
-  <!-- NEWS TEASER -->
+  <!-- ANNOUNCEMENT + NEWS + EVENTS -->
   <section class="section-alt">
     <div class="container">
+      <div data-cms-announcement-banner></div>
       <div class="section-head" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;max-width:100%;">
-        <div>
-          <span class="ribbon">Latest</span>
-          <h2 style="margin-bottom:0;">News &amp; Announcements</h2>
-        </div>
+        <div><span class="ribbon">Latest</span><h2 style="margin-bottom:0;">News &amp; Updates</h2></div>
         <a href="news.html" class="btn btn-outline">View All News</a>
       </div>
-      <div class="grid-3">
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Term Update </span>
-            <h3>New session admissions now open</h3>
-            <p>Applications for the upcoming academic session are open across all levels.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Announcement</span>
-            <h3>School resumption date announced</h3>
-            <p>Details on resumption for the new term have been released to all parents.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Event</span>
-            <h3>Inter-house sports day</h3>
-            <p>Pupils competed with pride and sportsmanship at this term's sports day.</p>
-          </div>
-        </article>
+      <div class="grid-3" data-cms-home-news><div class="empty">Loading latest news…</div></div>
+      <div class="section-head" style="margin-top:48px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;max-width:100%;">
+        <div><span class="ribbon">Calendar</span><h2 style="margin-bottom:0;">Upcoming Events</h2></div>
+        <a href="events.html" class="btn btn-outline">View All Events</a>
       </div>
+      <div class="grid-3" data-cms-home-events><div class="empty">Loading upcoming events…</div></div>
     </div>
   </section>
 
@@ -180,7 +158,7 @@
         <ul>
           <li><a href="about.html">About Us</a></li>
           <li><a href="admissions.html">Admissions</a></li>
-          <li><a href="news.html">News</a></li>
+          <li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li>
           <li><a href="gallery.html">Gallery</a></li>
         </ul>
       </div>
@@ -208,7 +186,7 @@
 </footer>
 
 <script src="js/main.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/vendor/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
 <script src="js/cms-client.js"></script>
 <script src="js/public-cms.js"></script>

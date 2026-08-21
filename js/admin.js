@@ -74,6 +74,23 @@ function mailto(email,subject,body){
 }
 
 
+
+async function chooseMedia(targetInputId, previewId){
+  const {data,error}=await client.from("gallery").select("id,album,title,image_url").order("created_at",{ascending:false});
+  if(error){showNotice(error.message,"error");return;}
+  const items=(data||[]).map(g=>`<button class="media-picker-item" type="button" onclick='selectMedia(${JSON.stringify(g).replaceAll("'","&#39;")},"${targetInputId}","${previewId}")'><img src="${esc(g.image_url)}" alt=""><small>${esc(g.title||g.album||"Image")}</small></button>`).join("");
+  openModal("Choose image from Gallery",`<div class="media-picker-grid">${items||"<p class=empty>No gallery images yet.</p>"}</div>`);
+}
+function selectMedia(g,targetInputId,previewId){
+  const input=document.getElementById(targetInputId); if(input) input.value=g.image_url||"";
+  const preview=document.getElementById(previewId); if(preview) preview.innerHTML=g.image_url?`<img src="${esc(g.image_url)}" alt=""><span>${esc(g.title||g.album||"Selected image")}</span>`:"";
+  closeModal();
+}
+async function uploadAndUseMedia(targetInputId,previewId,folder){
+  const chooser=document.createElement("input"); chooser.type="file"; chooser.accept="image/*";
+  chooser.onchange=async()=>{const file=chooser.files[0];if(!file)return;try{showNotice("Uploading image…");const url=await NamuCMS.uploadImage(file,folder||"content");const title=file.name.replace(/\.[^.]+$/," ").trim();const {error}=await client.from("gallery").insert({album:"Uploaded from CMS",title,description:"",image_url:url});if(error)throw error;selectMedia({image_url:url,title,album:"Uploaded from CMS"},targetInputId,previewId);showNotice("Image uploaded and added to Gallery.","success");}catch(err){showNotice(err.message||"Upload failed.","error");}};chooser.click();
+}
+
 async function counts(){
   const tables=["posts","announcements","events","gallery"];
   for(const t of tables){
@@ -124,6 +141,8 @@ async function postsPage(){
   await requireAdmin(); initNav(); loadPosts();
   document.getElementById("postForm")?.addEventListener("submit",savePost);
   document.getElementById("cancelPost")?.addEventListener("click",resetPostForm);
+  document.getElementById("choosePostImage")?.addEventListener("click",()=>chooseMedia("imageUrl","postImagePreview"));
+  document.getElementById("uploadPostImage")?.addEventListener("click",()=>uploadAndUseMedia("imageUrl","postImagePreview","posts"));
 }
 async function loadPosts(){
   const {data,error}=await client.from("posts").select("*").order("created_at",{ascending:false});
@@ -153,7 +172,7 @@ function editPost(p){
   document.getElementById("slug").value=p.slug||"";document.getElementById("excerpt").value=p.excerpt||"";
   document.getElementById("content").value=p.content||"";document.getElementById("category").value=p.category||"News";
   document.getElementById("status").value=p.status||"draft";document.getElementById("author").value=p.author||"";
-  document.getElementById("imageUrl").value=p.featured_image||"";document.getElementById("formTitle").textContent="Edit post";
+  document.getElementById("imageUrl").value=p.featured_image||"";document.getElementById("postImagePreview").innerHTML=p.featured_image?`<img src="${esc(p.featured_image)}" alt=""><span>Selected featured image</span>`:"";document.getElementById("formTitle").textContent="Edit post";
   scrollTo({top:0,behavior:"smooth"});
 }
 async function savePost(e){
@@ -170,13 +189,13 @@ async function savePost(e){
   if(res.error){showNotice(res.error.message,"error");return;}
   showNotice("Post saved.","success");resetPostForm();loadPosts();
 }
-function resetPostForm(){document.getElementById("postForm")?.reset();document.getElementById("postId").value="";document.getElementById("formTitle").textContent="New post";}
+function resetPostForm(){document.getElementById("postForm")?.reset();document.getElementById("postImagePreview").innerHTML="";document.getElementById("postId").value="";document.getElementById("formTitle").textContent="New post";}
 async function deletePost(id){
   if(!confirm("Delete this post permanently? Any featured image stored by this CMS will also be removed."))return;
   const {data}=await client.from("posts").select("featured_image").eq("id",id).single();
   const {error}=await client.from("posts").delete().eq("id",id);
   if(error){showNotice(error.message,"error");return;}
-  if(data?.featured_image) await NamuCMS.deleteStorageFileFromUrl(data.featured_image);
+  if(data?.featured_image) await NamuCMS.deleteStorageFileIfUnreferenced(data.featured_image);
   showNotice("Post and associated image deleted.","success");loadPosts();
 }
 
@@ -203,7 +222,7 @@ function viewAnnouncement(a){
   <div class="modal-actions"><button class="btn btn-primary" onclick='closeModal();editAnnouncement(${JSON.stringify(a).replaceAll("'","&#39;")})'>Edit announcement</button></div>`);
 }
 
-function editAnnouncement(a){document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("messageText").value=a.message||"";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("announcementFormTitle").textContent="Edit announcement";scrollTo({top:0,behavior:"smooth"});}
+function editAnnouncement(a){document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("messageText").value=a.message||"";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("buttonText").value=a.button_text||"";document.getElementById("buttonUrl").value=a.button_url||"";document.getElementById("announcementFormTitle").textContent="Edit announcement";scrollTo({top:0,behavior:"smooth"});}
 async function saveAnnouncement(e){
   e.preventDefault();const id=document.getElementById("announcementId").value;const status=document.getElementById("aStatus").value;
   const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null};
@@ -217,6 +236,8 @@ async function deleteAnnouncement(id){if(!confirm("Delete this announcement?"))r
 async function eventsPage(){
   await requireAdmin();initNav();loadEvents();
   document.getElementById("eventForm")?.addEventListener("submit",saveEvent);
+  document.getElementById("chooseEventImage")?.addEventListener("click",()=>chooseMedia("eventImage","eventImagePreview"));
+  document.getElementById("uploadEventImage")?.addEventListener("click",()=>uploadAndUseMedia("eventImage","eventImagePreview","events"));
   document.getElementById("cancelEvent")?.addEventListener("click",resetEvent);
 }
 async function loadEvents(){
@@ -233,14 +254,14 @@ function viewEvent(e){
   <div class="modal-actions"><button class="btn btn-primary" onclick='closeModal();editEvent(${JSON.stringify(e).replaceAll("'","&#39;")})'>Edit event</button></div>`);
 }
 
-function editEvent(e){document.getElementById("eventId").value=e.id;document.getElementById("eTitle").value=e.title||"";document.getElementById("eDescription").value=e.description||"";document.getElementById("eventDate").value=e.event_date||"";document.getElementById("eventTime").value=e.event_time||"";document.getElementById("location").value=e.location||"";document.getElementById("eventImage").value=e.image_url||"";document.getElementById("eStatus").value=e.status||"draft";document.getElementById("eventFormTitle").textContent="Edit event";scrollTo({top:0,behavior:"smooth"});}
+function editEvent(e){document.getElementById("eventId").value=e.id;document.getElementById("eTitle").value=e.title||"";document.getElementById("eDescription").value=e.description||"";document.getElementById("eventDate").value=e.event_date||"";document.getElementById("eventTime").value=e.event_time||"";document.getElementById("location").value=e.location||"";document.getElementById("eventImage").value=e.image_url||"";document.getElementById("eventImagePreview").innerHTML=e.image_url?`<img src="${esc(e.image_url)}" alt=""><span>Selected event image</span>`:"";document.getElementById("eStatus").value=e.status||"draft";document.getElementById("eventFormTitle").textContent="Edit event";scrollTo({top:0,behavior:"smooth"});}
 async function saveEvent(e){
   e.preventDefault();const id=document.getElementById("eventId").value;const status=document.getElementById("eStatus").value;
   const record={title:document.getElementById("eTitle").value.trim(),description:document.getElementById("eDescription").value.trim(),event_date:document.getElementById("eventDate").value,event_time:document.getElementById("eventTime").value.trim(),location:document.getElementById("location").value.trim(),image_url:document.getElementById("eventImage").value.trim()||null,status};
   const res=id?await client.from("events").update(record).eq("id",id):await client.from("events").insert(record);
   if(res.error){showNotice(res.error.message,"error");return;}showNotice("Event saved.","success");resetEvent();loadEvents();
 }
-function resetEvent(){document.getElementById("eventForm")?.reset();document.getElementById("eventId").value="";document.getElementById("eventFormTitle").textContent="New event";}
+function resetEvent(){document.getElementById("eventForm")?.reset();document.getElementById("eventImagePreview").innerHTML="";document.getElementById("eventId").value="";document.getElementById("eventFormTitle").textContent="New event";}
 async function deleteEvent(id){if(!confirm("Delete this event?"))return;const {error}=await client.from("events").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Event deleted.","success");loadEvents();}}
 
 async function galleryPage(){
@@ -268,7 +289,7 @@ async function deleteGallery(id){
   const {data}=await client.from("gallery").select("image_url").eq("id",id).single();
   const {error}=await client.from("gallery").delete().eq("id",id);
   if(error){showNotice(error.message,"error");return;}
-  if(data?.image_url) await NamuCMS.deleteStorageFileFromUrl(data.image_url);
+  if(data?.image_url) await NamuCMS.deleteStorageFileIfUnreferenced(data.image_url);
   showNotice("Gallery image and stored file deleted.","success");loadGallery();
 }
 
@@ -282,10 +303,10 @@ async function loadEnquiries(){
   if(error){showNotice(error.message,"error");return;}
   body.innerHTML=(data||[]).map(q=>`
     <tr>
-      <td><strong>${esc(q.name)}</strong><br><small>${esc(q.email||"")} ${q.phone?`· ${esc(q.phone)}`:""}</small></td>
-      <td><span class="badge">${esc(q.enquiry_type)}</span></td>
-      <td><strong>${esc(q.subject||"Website enquiry")}</strong><br><small>${esc(q.message).slice(0,140)}</small></td>
-      <td><span class="badge ${q.status==="new"?"pub":"draft"}">${esc(q.status)}</span></td>
+      <td><strong>${esc(q.name||"—")}</strong><br><small>${esc(q.email||"—")} ${q.phone?`· ${esc(q.phone)}`:""}</small></td>
+      <td><span class="badge">${esc(q.enquiry_type||"contact")}</span></td>
+      <td><strong>${esc(q.subject||"Website enquiry")}</strong><br><small>${esc((q.message||"").replace(/\s+/g," ").slice(0,140))}</small></td>
+      <td><span class="badge ${q.status==="new"?"pub":"draft"}">${esc(q.status||"new")}</span></td>
       <td>${fmt(q.created_at)}</td>
       <td>
         <button class="btn btn-outline btn-small" onclick='viewEnquiry(${JSON.stringify(q).replaceAll("'","&#39;")})'>View</button>
@@ -293,17 +314,27 @@ async function loadEnquiries(){
       </td>
     </tr>`).join("") || `<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>`;
 }
+
 async function viewEnquiry(q){
   const subject=q.subject||"Your enquiry to Namu Legacy Schools";
-  const replyBody=`Dear ${q.name},\n\nThank you for contacting Namu Legacy Schools.\n\n`;
-  const emailButton=q.email?`<a class="btn btn-primary" href="${mailto(q.email,subject,replyBody)}">Email ${esc(q.name)}</a>`:"";
-  openModal("Enquiry details",detailRows([
-    ["Name",esc(q.name)],["Email",q.email?`<a href="${mailto(q.email,subject,replyBody)}">${esc(q.email)}</a>`:"—"],
+  const replyBody=`Dear ${q.name||"Parent/Guardian"},\n\nThank you for contacting Namu Legacy Schools.\n\nWe received your enquiry:\n\n${q.message||""}\n\nKind regards,\nNamu Legacy Schools`;
+  const emailButton=q.email?`<a class="btn btn-primary" href="${mailto(q.email,subject,replyBody)}">Email ${esc(q.name||"Visitor")}</a>`:"";
+  const callButton=q.phone?`<a class="btn btn-outline" href="tel:${esc(q.phone)}">Call ${esc(q.name||"Visitor")}</a>`:"";
+  const message=(q.message||"").trim() || "No message was submitted.";
+  const details=detailRows([
+    ["Name",esc(q.name||"—")],
+    ["Email",q.email?`<a href="${mailto(q.email,subject,replyBody)}">${esc(q.email)}</a>`:"—"],
     ["Phone",q.phone?`<a href="tel:${esc(q.phone)}">${esc(q.phone)}</a>`:"—"],
-    ["Type",esc(q.enquiry_type)],["Subject",esc(q.subject||"Website enquiry")],
-    ["Status",`<span class="badge ${q.status==="new"?"pub":"draft"}">${esc(q.status)}</span>`],
+    ["Type",esc(q.enquiry_type||"contact")],
+    ["Subject",esc(q.subject||"Website enquiry")],
+    ["Status",`<span class="badge ${q.status==="new"?"pub":"draft"}">${esc(q.status||"new")}</span>`],
     ["Received",esc(fmt(q.created_at))]
-  ])+`<div class="modal-message">${esc(q.message)}</div><div class="modal-actions">${emailButton}${q.phone?`<a class="btn btn-outline" href="tel:${esc(q.phone)}">Call ${esc(q.name)}</a>`:""}</div>`);
+  ]);
+  openModal(q.enquiry_type==="admission"?"Admission enquiry":"Contact enquiry",
+    details+
+    `<div class="modal-message"><strong>${q.enquiry_type==="admission"?"Application details & message":"Visitor message"}</strong><br><br>${esc(message).replace(/\n/g,"<br>")}</div>`+
+    `<div class="modal-actions">${emailButton}${callButton}</div>`
+  );
   await client.from("enquiries").update({status:"read"}).eq("id",q.id);
   loadEnquiries();
 }

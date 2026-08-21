@@ -32,10 +32,15 @@ create table if not exists public.announcements (
   message text not null,
   published_at timestamptz,
   expires_at timestamptz,
+  button_text text,
+  button_url text,
   status text not null default 'draft' check (status in ('draft','published')),
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.announcements add column if not exists button_text text;
+alter table public.announcements add column if not exists button_url text;
 
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
@@ -173,10 +178,9 @@ on public.admin_users for select
 to authenticated
 using (user_id = auth.uid());
 
--- Storage bucket for CMS images.
-insert into storage.buckets (id, name, public)
-values ('school-images', 'school-images', true)
-on conflict (id) do update set public = true;
+-- Storage bucket `school-images` must be created in Supabase Storage dashboard.
+-- This schema intentionally does not create or modify storage.buckets.
+
 
 drop policy if exists "Public can view school images" on storage.objects;
 create policy "Public can view school images"

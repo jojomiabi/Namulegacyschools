@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>News & Posts | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
 </head><body>
 <div class="admin-shell">
@@ -26,7 +26,7 @@
 <div class="field"><label for="author">Author</label><input id="author" placeholder="Namu Legacy Schools"></div>
 <div class="field full"><label for="excerpt">Short summary</label><textarea id="excerpt" style="min-height:90px"></textarea></div>
 <div class="field full"><label for="content">Post content *</label><textarea id="content" required placeholder="Write the announcement or news story here…"></textarea></div>
-<div class="field"><label for="imageUrl">Featured image URL</label><input id="imageUrl" placeholder="Optional — use an uploaded/public image URL"></div>
+<div class="field full"><label>Featured image</label><input id="imageUrl" type="hidden"><div class="actions"><button class="btn btn-outline" type="button" id="choosePostImage">Choose from Gallery</button><button class="btn btn-outline" type="button" id="uploadPostImage">Upload New Image</button></div><div id="postImagePreview" class="selected-media"></div></div>
 <div class="field"><label for="status">Status</label><select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
 </div><div class="actions"><button class="btn btn-primary" type="submit">Save post</button><button class="btn btn-outline" type="button" id="cancelPost">Clear</button></div></form></div>
 <div class="panel"><div class="panel-head"><h2>All posts</h2></div><div class="table-wrap"><table><thead><tr><th>Image</th><th>Post</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="postRows"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody></table></div></div>

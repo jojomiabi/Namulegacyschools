@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Events | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
 </head><body>
 <div class="admin-shell">
@@ -23,7 +23,7 @@
 <div class="field"><label for="eventDate">Date *</label><input id="eventDate" type="date" required></div>
 <div class="field"><label for="eventTime">Time</label><input id="eventTime" placeholder="e.g. 10:00 AM"></div>
 <div class="field"><label for="location">Location</label><input id="location"></div>
-<div class="field"><label for="eventImage">Image URL</label><input id="eventImage"></div>
+<div class="field full"><label>Event image</label><input id="eventImage" type="hidden"><div class="actions"><button class="btn btn-outline" type="button" id="chooseEventImage">Choose from Gallery</button><button class="btn btn-outline" type="button" id="uploadEventImage">Upload New Image</button></div><div id="eventImagePreview" class="selected-media"></div></div>
 <div class="field"><label for="eStatus">Status</label><select id="eStatus"><option value="draft">Draft</option><option value="published">Published</option></select></div>
 <div class="field full"><label for="eDescription">Description</label><textarea id="eDescription"></textarea></div>
 </div><div class="actions"><button class="btn btn-primary" type="submit">Save event</button><button class="btn btn-outline" type="button" id="cancelEvent">Clear</button></div></form></div>

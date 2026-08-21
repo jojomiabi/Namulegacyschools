@@ -50,22 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // Generic form "submission" handling.
-  // NOTE: These forms are not wired to a backend yet — this is a
-  // static site. Swap this handler out once the management webapp
-  // (or a form service like Formspree) is ready to receive real
-  // admissions applications and contact messages.
-  document.querySelectorAll("form[data-demo-form]").forEach((form) => {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const successBox = form.parentElement.querySelector(".form-success");
-      if (successBox) {
-        successBox.style.display = "block";
-        successBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      form.reset();
-    });
-  });
+  // Contact and admissions forms are handled by js/enquiry-forms.js.
 
   // Footer year
   const yearEl = document.querySelector("[data-year]");
