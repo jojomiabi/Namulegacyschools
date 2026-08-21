@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Login | Namu Legacy Schools</title>
+<link rel="stylesheet" href="../css/admin.css">
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-config.js"></script>
+<script src="../js/cms-client.js"></script><script src="../js/page-init.js"></script>
+</head>
+<body data-page="admin-login">
+<main class="login-page">
+  <section class="login-card">
+    <div class="login-brand">
+      <img src="../images/logo.png" alt="Namu Legacy Schools">
+      <h1>Website Administration</h1>
+      <p>Secure access for authorised school administrators.</p>
+    </div>
+    <div id="message" class="notice" hidden></div>
+    <form id="loginForm">
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required name="email"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required name="password"></div>
+      <button class="btn btn-primary" style="width:100%" type="submit">Sign in</button>
+    </form>
+  </section>
+</main>
+</body></html>

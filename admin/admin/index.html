@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard | Namu Legacy Schools</title>
+<link rel="stylesheet" href="../css/admin.css">
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="index">
+<div class="admin-shell">
+<aside class="sidebar">
+  <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
+  <nav class="side-nav">
+    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="announcements.html">Announcements</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a class="logout" href="#" data-logout>Sign out</a>
+  </nav>
+</aside>
+<div class="main">
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Dashboard</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<main class="content"><div id="notice" class="notice" hidden></div>
+<div class="cards">
+  <div class="stat"><b data-count="posts">—</b><span>News & Posts</span></div>
+  <div class="stat"><b data-count="announcements">—</b><span>Announcements</span></div>
+  <div class="stat"><b data-count="events">—</b><span>Events</span></div>
+  <div class="stat"><b data-count="gallery">—</b><span>Gallery Images</span></div>
+</div>
+<div class="panel">
+ <div class="panel-head"><h2>Quick actions</h2></div>
+ <div class="actions"><a class="btn btn-primary" href="posts.html">+ New Post</a><a class="btn btn-dark" href="announcements.html">+ Announcement</a><a class="btn btn-outline" href="events.html">+ Event</a><a class="btn btn-outline" href="gallery.html">+ Upload Photos</a></div>
+</div>
+<div class="panel"><div class="panel-head"><h2>Recent posts</h2><a href="posts.html">Manage posts</a></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentPosts"><tr><td colspan="3" class="loading">Loading…</td></tr></tbody></table></div></div>
+</main>
+</div></div>
+</body></html>
