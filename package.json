@@ -6,7 +6,10 @@
     "build": "node build.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "2.114.0",
+    "@supabase/supabase-js": "2.112.3",
     "esbuild": "0.25.9"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

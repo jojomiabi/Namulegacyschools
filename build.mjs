@@ -2,9 +2,11 @@ import { build } from "esbuild";
 import { mkdir } from "node:fs/promises";
 
 await mkdir("js/vendor", { recursive: true });
+
 await build({
   stdin: {
-    contents: `import { createClient } from "@supabase/supabase-js"; window.supabase = { createClient };`,
+    contents: `import { createClient } from "@supabase/supabase-js";
+window.supabase = { createClient };`,
     resolveDir: process.cwd(),
     sourcefile: "supabase-browser-entry.js",
     loader: "js"
@@ -16,4 +18,5 @@ await build({
   target: ["es2020"],
   legalComments: "none"
 });
-console.log("Bundled Supabase client locally.");
+
+console.log("Namu Legacy: Supabase client bundled locally.");

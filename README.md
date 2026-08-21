@@ -147,3 +147,8 @@ The Supabase browser client is bundled into the site during the Vercel build fro
 Run `npm install` then `npm run build` locally if you want to verify the bundle before deployment. Vercel runs the same build automatically.
 
 The `school-images` Storage bucket must be created in Supabase Storage as documented; the SQL schema intentionally does not create `storage.buckets`.
+
+
+## Deployment reliability
+
+The Supabase browser SDK is bundled into `js/vendor/supabase.js` during the Vercel build. The deployed website does not load the Supabase SDK from a third-party CDN at runtime. The build uses the official `@supabase/supabase-js` package (2.112.3).
