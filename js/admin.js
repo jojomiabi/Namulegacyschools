@@ -419,7 +419,7 @@ document.addEventListener("click", (e) => {
   else if (action === "modal-delete") { closeModal(); __deleteHandlers[type]?.(id); }
 });
 
-window.NamuAdmin={dashboard,postsPage,eventsPage,galleryPage,settingsPage,enquiriesPage};
+window.NamuAdmin={dashboard,postsPage,eventsPage,announcementsPage,galleryPage,settingsPage,enquiriesPage};
 
 
 // Explicit global exports for CSP-safe delegated actions.
