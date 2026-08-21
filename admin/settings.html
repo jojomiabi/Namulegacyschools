@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Website Settings | Namu Legacy Schools</title>
+<title>School Information | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
@@ -11,17 +11,17 @@
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
   <nav class="side-nav">
-    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="announcements.html">Announcements</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="announcements.html">Announcements</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">School Information</a>
     <a class="logout" href="#" data-logout>Sign out</a>
   </nav>
 </aside>
 <div class="main">
-<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Website Settings</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>School Information</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
 <main class="content"><div id="notice" class="notice" hidden></div>
-<div class="panel"><div class="panel-head"><h2>Website settings</h2></div>
+<div class="panel"><div class="panel-head"><h2>School information</h2><p class="panel-help">Update the school identity, contact details and social links shown across the public website.</p></div>
 <form id="settingsForm"><div class="form-grid">
-<div class="field"><label for="schoolName">School name</label><input id="schoolName" name="schoolName"></div>
-<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl" name="logoUrl"></div>
+<div class="field"><label for="schoolName">School name</label><input id="schoolName" name="schoolName" placeholder="School name"></div>
+<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl" name="logoUrl" placeholder="https://…"></div>
 <div class="field"><label for="phone">Phone</label><input id="phone" name="phone"></div>
 <div class="field"><label for="email">Email</label><input id="email" type="email" name="email"></div>
 <div class="field full"><label for="address">Address</label><input id="address" name="address"></div>

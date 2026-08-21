@@ -53,19 +53,32 @@ document.addEventListener("DOMContentLoaded", async () => {
   const homeNews = document.querySelector("[data-cms-home-news]");
   if (homeNews) homeNews.innerHTML = posts.length ? posts.slice(0,3).map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
 
+  // Announcements are intentionally queried independently from posts/events/gallery.
+  // Supabase RLS is the source of truth for public visibility (published + not expired).
   const announcements = await safeQuery("Announcements", () => client.from("announcements")
-    .select("*")
-    .eq("status","published").order("published_at",{ascending:false}).limit(10));
-  const now = Date.now();
-  const valid = announcements.filter(a => !a.expires_at || Number.isNaN(new Date(a.expires_at).getTime()) || new Date(a.expires_at).getTime() >= now);
+    .select("id,title,message,published_at,expires_at,status,button_text,button_url,created_at")
+    .eq("status","published")
+    .order("created_at",{ascending:false})
+    .limit(5));
 
+  const valid = (announcements||[]).filter(a => !a.expires_at || new Date(a.expires_at).getTime() >= Date.now());
   const banner = document.querySelector("[data-cms-announcement-banner]");
   if (banner) {
     const a = valid[0];
-    banner.innerHTML = a ? `<div class="cms-announcement-banner">
-      <div><div class="eyebrow">📢 Important Announcement</div><h2>${esc(a.title)}</h2><p>${esc(a.message)}</p></div>
-      ${a.button_url ? `<a class="btn btn-primary" href="${esc(a.button_url)}">${esc(a.button_text || "Learn More")}</a>` : ""}
-    </div>` : "";
+    if (a) {
+      banner.innerHTML = `<div class="cms-announcement-banner">
+        <div class="announcement-copy">
+          <div class="eyebrow">📢 Important Announcement</div>
+          <h2>${esc(a.title)}</h2>
+          <p>${esc(a.message).replace(/\n/g,"<br>")}</p>
+        </div>
+        ${a.button_url ? `<a class="btn btn-primary announcement-button" href="${esc(a.button_url)}">${esc(a.button_text || "Learn More")}</a>` : ""}
+      </div>`;
+      banner.hidden=false;
+    } else {
+      banner.innerHTML="";
+      banner.hidden=true;
+    }
   }
 
   const announcementList = document.querySelector("[data-cms-announcements]");
@@ -104,9 +117,21 @@ document.addEventListener("DOMContentLoaded", async () => {
       : `<div class="empty">No gallery images published yet.</div>`;
   }
 
-  const settings = await safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).single(), null);
-  if (settings) document.querySelectorAll("[data-setting]").forEach(el => {
-    const key = el.dataset.setting;
-    if (settings[key] != null && settings[key] !== "") el.textContent = settings[key];
-  });
+  // School Information powers editable contact/identity content across the public site.
+  const settings = await safeQuery("School Information", () => client.from("website_settings").select("*").eq("id",1).maybeSingle(), null);
+  if (settings) {
+    document.querySelectorAll("[data-setting]").forEach(el => {
+      const key=el.dataset.setting;
+      if(settings[key] != null) el.textContent=settings[key];
+    });
+    document.querySelectorAll("[data-setting-href]").forEach(el => {
+      const key=el.dataset.settingHref;
+      if(settings[key]) { el.href=settings[key]; el.style.display=""; }
+      else { el.style.display="none"; }
+    });
+    document.querySelectorAll("[data-setting-src]").forEach(el => {
+      const key=el.dataset.settingSrc;
+      if(settings[key]) el.src=settings[key];
+    });
+  }
 });

@@ -122,8 +122,8 @@ create policy "Public can read current announcements"
 on public.announcements for select
 to anon, authenticated
 using (
-  status = 'published'
-  and (expires_at is null or expires_at >= now())
+  lower(status) = 'published'
+  and (expires_at is null or expires_at > now())
 );
 
 drop policy if exists "Admins manage announcements" on public.announcements;

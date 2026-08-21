@@ -170,3 +170,12 @@ Public content queries now surface Supabase errors in the browser console and, w
 - Removed CSP-blocked inline onclick handlers from admin action buttons and media picker; actions now use delegated event listeners.
 - Fixed announcement save to persist button_text and button_url.
 - Added visible homepage announcement banner styling.
+
+
+## v8.5 final CMS pass
+- Announcement publishing uses one authoritative public query and a hardened RLS policy.
+- Draft announcements never appear publicly; expired announcements never appear publicly.
+- Publishing always gets a published_at timestamp; returning an announcement to draft clears it.
+- Added announcement preview and validation.
+- Renamed Website Settings to School Information and wired school contact/social identity fields into the public site.
+- Added `supabase/final-announcement.sql` for the one-time announcement RLS hardening.
