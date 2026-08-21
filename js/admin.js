@@ -378,17 +378,50 @@ function viewAnnouncement(a){openModal("Announcement details",detailRows([["Titl
 async function deleteAnnouncement(id){if(!confirm("Delete this announcement permanently?"))return;const {error}=await client.from("announcements").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Announcement deleted.","success");loadAnnouncements();}}
 
 async function settingsPage(){
-  await requireAdmin();initNav();loadSettings();
+  await requireAdmin();
+  initNav();
+  await loadSettings();
   document.getElementById("settingsForm")?.addEventListener("submit",saveSettings);
+  document.getElementById("uploadLogo")?.addEventListener("click",uploadWebsiteLogo);
 }
 async function loadSettings(){
-  const {data,error}=await client.from("website_settings").select("*").eq("id",1).single();if(error){showNotice(error.message,"error");return;}
-  const map={schoolName:"school_name",logoUrl:"logo_url",phone:"phone",email:"email",address:"address",facebook:"facebook_url",instagram:"instagram_url",youtube:"youtube_url",principal:"principal_message"};
-  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=data[key]||"";});
+  const {data,error}=await client.from("website_settings").select("*").eq("id",1).single();
+  if(error){showNotice(error.message,"error");return;}
+  const map={schoolName:"school_name",tagline:"tagline",logoUrl:"logo_url",phone:"phone",email:"email",address:"address",facebook:"facebook_url",instagram:"instagram_url",tiktok:"tiktok_url",youtube:"youtube_url"};
+  Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=data?.[key]||"";});
+  renderWebsiteLogo(data?.logo_url);
+}
+function renderWebsiteLogo(url){
+  const preview=document.getElementById("logoPreview");
+  if(!preview)return;
+  preview.innerHTML=url?`<img src="${esc(url)}" alt="School logo preview">`:`<span>No logo selected</span>`;
+}
+async function uploadWebsiteLogo(){
+  const chooser=document.createElement("input");
+  chooser.type="file"; chooser.accept="image/png,image/jpeg,image/webp,image/svg+xml";
+  chooser.addEventListener("change",async()=>{
+    const file=chooser.files?.[0]; if(!file)return;
+    try{
+      showNotice("Uploading logo…");
+      const url=await NamuCMS.uploadImage(file,"branding");
+      document.getElementById("logoUrl").value=url;
+      renderWebsiteLogo(url);
+      showNotice("Logo uploaded. Save Identity to apply it.","success");
+    }catch(err){showNotice(err.message||"Logo upload failed.","error");}
+  });
+  chooser.click();
 }
 async function saveSettings(e){
-  e.preventDefault();const record={school_name:schoolName.value.trim(),logo_url:logoUrl.value.trim(),phone:phone.value.trim(),email:email.value.trim(),address:address.value.trim(),facebook_url:facebook.value.trim(),instagram_url:instagram.value.trim(),youtube_url:youtube.value.trim(),principal_message:principal.value.trim()};
-  const {error}=await client.from("website_settings").update(record).eq("id",1);if(error){showNotice(error.message,"error");return;}showNotice("Website settings saved.","success");
+  e.preventDefault();
+  const value=id=>document.getElementById(id)?.value.trim()||"";
+  const record={
+    school_name:value("schoolName"),logo_url:value("logoUrl"),tagline:value("tagline"),
+    phone:value("phone"),email:value("email"),address:value("address"),
+    facebook_url:value("facebook"),instagram_url:value("instagram"),tiktok_url:value("tiktok"),youtube_url:value("youtube")
+  };
+  const {error}=await client.from("website_settings").update(record).eq("id",1);
+  if(error){showNotice(error.message,"error");return;}
+  showNotice("Website settings saved.","success");
 }
 
 // Single delegated listener for every data-admin-action button (table View/Edit/Delete,

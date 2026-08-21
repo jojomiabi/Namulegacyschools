@@ -68,13 +68,14 @@ create table if not exists public.website_settings (
   id integer primary key default 1 check (id = 1),
   school_name text not null default 'Namu Legacy Schools',
   logo_url text,
+  tagline text,
   phone text,
   email text,
   address text,
   facebook_url text,
   instagram_url text,
+  tiktok_url text,
   youtube_url text,
-  principal_message text,
   updated_at timestamptz not null default now()
 );
 

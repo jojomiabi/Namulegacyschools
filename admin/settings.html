@@ -18,18 +18,31 @@
 <div class="main">
 <header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Website Settings</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
 <main class="content"><div id="notice" class="notice" hidden></div>
-<div class="panel"><div class="panel-head"><h2>Website settings</h2></div>
-<form id="settingsForm"><div class="form-grid">
+<div class="settings-stack">
+<section class="panel settings-section"><div class="panel-head"><div><h2>School Identity</h2><p class="settings-help">The school's core identity shown across the public website.</p></div></div>
+<div class="form-grid">
 <div class="field"><label for="schoolName">School name</label><input id="schoolName" name="schoolName"></div>
-<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl" name="logoUrl"></div>
-<div class="field"><label for="phone">Phone</label><input id="phone" name="phone"></div>
+<div class="field"><label for="tagline">Tagline</label><input id="tagline" name="tagline" placeholder="A short line beneath the school name"></div>
+<div class="field logo-field"><label>School logo</label><div class="logo-upload-card"><div id="logoPreview" class="logo-preview"><span>No logo selected</span></div><div class="logo-upload-actions"><button class="btn btn-outline" type="button" id="uploadLogo">Upload new logo</button><small>JPG, PNG, WEBP · Max 8MB</small></div></div><input id="logoUrl" name="logoUrl" type="hidden"></div>
+</div><button class="btn btn-primary" type="submit" form="settingsForm">Save identity</button></section>
+
+<section class="panel settings-section"><div class="panel-head"><div><h2>Contact &amp; Location</h2><p class="settings-help">These details automatically populate the public website. The existing map remains hardcoded.</p></div></div>
+<div class="form-grid">
+<div class="field"><label for="phone">Phone</label><input id="phone" name="phone" type="tel"></div>
 <div class="field"><label for="email">Email</label><input id="email" type="email" name="email"></div>
 <div class="field full"><label for="address">Address</label><input id="address" name="address"></div>
-<div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url" name="facebook"></div>
-<div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url" name="instagram"></div>
-<div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url" name="youtube"></div>
-<div class="field full"><label for="principal">Principal's message</label><textarea id="principal" name="principal"></textarea></div>
-</div><button class="btn btn-primary" type="submit">Save website settings</button></form></div>
+</div><button class="btn btn-primary" type="submit" form="settingsForm">Save contact details</button></section>
+
+<section class="panel settings-section"><div class="panel-head"><div><h2>Social Media</h2><p class="settings-help">Only social networks with a saved URL will appear on the public website.</p></div></div>
+<div class="form-grid">
+<div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url" name="facebook" placeholder="https://facebook.com/..."></div>
+<div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url" name="instagram" placeholder="https://instagram.com/..."></div>
+<div class="field"><label for="tiktok">TikTok URL</label><input id="tiktok" type="url" name="tiktok" placeholder="https://tiktok.com/@..."></div>
+<div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url" name="youtube" placeholder="https://youtube.com/..."></div>
+</div><button class="btn btn-primary" type="submit" form="settingsForm">Save social links</button></section>
+
+<form id="settingsForm" class="settings-hidden-form"></form>
+</div>
 </main>
 </div></div>
 </body></html>

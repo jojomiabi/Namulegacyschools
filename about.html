@@ -16,8 +16,8 @@
 <header class="site-header">
   <div class="container nav">
     <a href="index.html" class="brand">
-      <img src="images/logo.png" alt="Namu Legacy Schools crest">
-      <span class="brand-text">Namu Legacy Schools<span>Work and Worship</span></span>
+      <img src="images/logo.png" data-setting="logo_url" alt="School logo">
+      <span class="brand-text"><span data-setting="school_name">Namu Legacy Schools</span><span data-setting="tagline">Work and Worship</span></span>
     </a>
     <ul class="nav-links">
       <li><a href="index.html">Home</a></li>
@@ -167,10 +167,10 @@
     <div class="footer-grid">
       <div>
         <div class="footer-brand">
-          <img src="images/logo.png" alt="Namu Legacy Schools crest">
-          <strong style="color:#fff;font-family:var(--font-display);">Namu Legacy Schools</strong>
+          <img src="images/logo.png" data-setting="logo_url" alt="School logo">
+          <strong style="color:#fff;font-family:var(--font-display);" data-setting="school_name">Namu Legacy Schools</strong>
         </div>
-        <p style="color:#8fa1c7;font-size:0.9rem;">Work and Worship — nurturing confident learners in Abuja, FCT.</p>
+        <p style="color:#8fa1c7;font-size:0.9rem;"><span data-setting="tagline">Work and Worship</span></p>
       </div>
       <div>
         <h4>Explore</h4>
@@ -184,16 +184,18 @@
       <div>
         <h4>Contact</h4>
         <ul>
-          <li><a href="tel:+2348126263239">0812 626 3239</a></li>
-          <li><a href="mailto:info@namulegacyschools.com">info@namulegacyschools.com</a></li>
-          <li>No. 1, Yawori Street, Garki, Abuja, FCT</li>
+          <li><a href="tel:+2348126263239" data-setting-href="phone"><span data-setting="phone">0812 626 3239</span></a></li>
+          <li><a href="mailto:info@namulegacyschools.com" data-setting-href="email"><span data-setting="email">info@namulegacyschools.com</span></a></li>
+          <li><span data-setting="address">No. 1, Yawori Street, Garki, Abuja, FCT</span></li>
         </ul>
       </div>
       <div>
         <h4>Follow</h4>
         <ul>
-          <li><a href="https://web.facebook.com/namulegacyschools.abuja/" target="_blank" rel="noopener">Facebook</a></li>
-          <li><a href="#">Instagram</a></li>
+          <li><a href="#" target="_blank" rel="noopener" data-setting-href="facebook_url" hidden>Facebook</a></li>
+          <li><a href="#" target="_blank" rel="noopener" data-setting-href="instagram_url" hidden>Instagram</a></li>
+          <li><a href="#" target="_blank" rel="noopener" data-setting-href="tiktok_url" hidden>TikTok</a></li>
+          <li><a href="#" target="_blank" rel="noopener" data-setting-href="youtube_url" hidden>YouTube</a></li>
         </ul>
       </div>
     </div>

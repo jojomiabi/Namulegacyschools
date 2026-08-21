@@ -60,6 +60,30 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   await loadAnnouncementBanner();
 
+  function applyWebsiteSettings(settings){
+    const textMap={school_name:"school_name",tagline:"tagline",phone:"phone",email:"email",address:"address"};
+    Object.entries(textMap).forEach(([key,setting])=>{
+      document.querySelectorAll(`[data-setting="${setting}"]`).forEach(el=>{
+        const value=settings?.[setting];
+        if(value==null||value==="") return;
+        el.textContent=value;
+      });
+    });
+    document.querySelectorAll('[data-setting="logo_url"]').forEach(el=>{
+      if(settings.logo_url) el.src=settings.logo_url;
+    });
+    const hrefMap={facebook_url:"facebook_url",instagram_url:"instagram_url",tiktok_url:"tiktok_url",youtube_url:"youtube_url"};
+    Object.entries(hrefMap).forEach(([setting])=>{
+      document.querySelectorAll(`[data-setting-href="${setting}"]`).forEach(el=>{
+        const url=settings?.[setting];
+        if(url){el.href=url;el.hidden=false;} else {el.hidden=true;}
+      });
+    });
+    document.querySelectorAll('[data-setting-href="phone"]').forEach(el=>{if(settings.phone){el.href=`tel:${settings.phone.replace(/[^+\d]/g,"")}`;el.hidden=false;}else el.hidden=true;});
+    document.querySelectorAll('[data-setting-href="email"]').forEach(el=>{if(settings.email){el.href=`mailto:${settings.email}`;el.hidden=false;}else el.hidden=true;});
+    document.querySelectorAll('[data-setting-title]').forEach(el=>{const key=el.dataset.settingTitle;if(settings[key])document.title=el.dataset.settingTitlePrefix?`${settings[key]} | ${settings.school_name||""}`:settings[key];});
+  }
+
   const renderPost = p => `<article class="news-card">
     <div class="news-thumb">${p.featured_image ? `<img src="${esc(p.featured_image)}" alt="${esc(p.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : "Namu Legacy"}</div>
     <div class="news-body">
@@ -111,8 +135,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const settings = await safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).single(), null);
-  if (settings) document.querySelectorAll("[data-setting]").forEach(el => {
-    const key = el.dataset.setting;
-    if (settings[key] != null && settings[key] !== "") el.textContent = settings[key];
-  });
+  if (settings) applyWebsiteSettings(settings);
 });
