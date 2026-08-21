@@ -913,13 +913,9 @@ section { padding: 84px 0; }
   .cms-event-card .event-date { width: 58px; }
 }
 
-/* Final CMS announcement + school information polish */
-.cms-announcement-banner{width:100%;box-sizing:border-box;}
-.cms-announcement-banner .announcement-copy{min-width:0;flex:1;}
-.cms-announcement-banner .announcement-button{flex:0 0 auto;}
-.principal-message:empty{display:none;}
-.panel-help{margin:4px 0 0;color:var(--ink-soft);font-size:.9rem;}
-.cms-announcement-preview{background:linear-gradient(135deg,var(--navy-deep),#173c68);color:#fff;border-radius:var(--radius-card);padding:24px;}
-.cms-announcement-preview h2{color:#fff;margin:6px 0;}
-.cms-announcement-preview p{color:#dbe8f8;white-space:normal;}
-@media(max-width:640px){.cms-announcement-banner{padding:20px;}.cms-announcement-banner .announcement-button{width:100%;text-align:center;}}
+/* v8.6 CMS stability: prevent long event content from escaping cards. */
+.cms-event-card { min-width: 0; overflow: hidden; }
+.cms-event-card > div { min-width: 0; max-width: 100%; }
+.cms-event-card h3, .cms-event-card p, .cms-event-card small,
+.cms-event-card a { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
+.cms-event-card img { max-width: 100%; }

@@ -2,9 +2,7 @@
   "name": "namu-legacy-website",
   "private": true,
   "version": "1.0.0",
-  "scripts": {
-    "build": "node build.mjs"
-  },
+  "scripts": {},
   "dependencies": {
     "@supabase/supabase-js": "2.112.3",
     "esbuild": "0.25.9"

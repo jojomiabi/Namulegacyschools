@@ -5,8 +5,13 @@ window.NamuCMS = (() => {
     window.NAMU_SUPABASE_ANON_KEY &&
     !window.NAMU_SUPABASE_ANON_KEY.includes("YOUR_");
 
-  if (!ready || !window.supabase) {
-    return { configured: false };
+  if (!ready) {
+    console.error("[Namu CMS] Supabase configuration is missing.");
+    return { configured: false, error: "Supabase configuration is missing." };
+  }
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    console.error("[Namu CMS] Local Supabase client failed to load.");
+    return { configured: false, error: "Local Supabase client failed to load." };
   }
 
   const client = window.supabase.createClient(

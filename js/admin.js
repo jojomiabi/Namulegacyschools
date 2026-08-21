@@ -214,125 +214,40 @@ async function deletePost(id){
 }
 
 async function announcementsPage(){
-  const admin=await requireAdmin();
-  if(!admin)return;
-  initNav();
-  loadAnnouncements();
+  await requireAdmin();initNav();loadAnnouncements();
   document.getElementById("announcementForm")?.addEventListener("submit",saveAnnouncement);
   document.getElementById("cancelAnnouncement")?.addEventListener("click",resetAnnouncement);
-  document.getElementById("previewAnnouncement")?.addEventListener("click",previewAnnouncement);
 }
-
 async function loadAnnouncements(){
-  const body=document.getElementById("announcementRows");
-  if(!body)return;
-  body.innerHTML='<tr><td colspan="4" class="empty">Loading announcements…</td></tr>';
   const {data,error}=await client.from("announcements").select("*").order("created_at",{ascending:false});
-  if(error){
-    body.innerHTML='<tr><td colspan="4" class="empty">Unable to load announcements.</td></tr>';
-    showNotice("Could not load announcements: "+error.message,"error");
-    return;
-  }
-  __NamuAdminRecords.announcements.clear();
-  (data||[]).forEach(a=>__NamuAdminRecords.announcements.set(a.id,a));
-  body.innerHTML=(data||[]).map(a=>`<tr>
-    <td><strong>${esc(a.title)}</strong><br><small>${esc(a.message||"").slice(0,120)}</small></td>
-    <td><span class="badge ${String(a.status).toLowerCase()==="published"?"pub":"draft"}">${esc(a.status||"draft")}</span></td>
-    <td>${a.expires_at?esc(fmt(a.expires_at)):"No expiry"}</td>
-    <td>
-      <button class="btn btn-outline btn-small" data-admin-action="view" data-type="announcements" data-id="${a.id}">View</button>
-      <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="announcements" data-id="${a.id}">Edit</button>
-      <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="announcements" data-id="${a.id}">Delete</button>
-    </td>
-  </tr>`).join("")||'<tr><td colspan="4" class="empty">No announcements yet.</td></tr>';
+  const body=document.getElementById("announcementRows"); if(error){showNotice(error.message,"error");return;}
+  __NamuAdminRecords.announcements.clear(); (data||[]).forEach(a=>__NamuAdminRecords.announcements.set(a.id,a));
+  body.innerHTML=(data||[]).map(a=>`<tr><td><strong>${esc(a.title)}</strong><br><small>${esc(a.message).slice(0,120)}</small></td>
+  <td><span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span></td><td>${fmt(a.expires_at)||"No expiry"}</td>
+  <td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="announcements" data-id="${a.id}">View</button>
+  <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="announcements" data-id="${a.id}">Edit</button>
+  <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="announcements" data-id="${a.id}">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No announcements yet.</td></tr>`;
 }
 
 function viewAnnouncement(a){
-  const published=String(a.status||"").toLowerCase()==="published";
   openModal("Announcement details",detailRows([
-    ["Title",esc(a.title)],
-    ["Status",`<span class="badge ${published?"pub":"draft"}">${esc(a.status||"draft")}</span>`],
-    ["Published",esc(fmt(a.published_at||""))||"Not published"],
-    ["Expires",esc(fmt(a.expires_at||""))||"No expiry"],
-    ["Button",a.button_text?esc(a.button_text):"None"]
+    ["Title",esc(a.title)],["Status",`<span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span>`],
+    ["Published",esc(fmt(a.published_at||""))],["Expires",esc(fmt(a.expires_at||""))]
   ])+`<div class="modal-message">${esc(a.message||"")}</div>
   <div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="announcements" data-id="${a.id}">Edit announcement</button></div>`);
 }
 
-function editAnnouncement(a){
-  document.getElementById("announcementId").value=a.id||"";
-  document.getElementById("aTitle").value=a.title||"";
-  document.getElementById("messageText").value=a.message||"";
-  document.getElementById("aStatus").value=String(a.status||"draft").toLowerCase();
-  document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";
-  document.getElementById("buttonText").value=a.button_text||"";
-  document.getElementById("buttonUrl").value=a.button_url||"";
-  document.getElementById("announcementFormTitle").textContent="Edit announcement";
-  scrollTo({top:0,behavior:"smooth"});
-}
-
+function editAnnouncement(a){document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("messageText").value=a.message||"";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("buttonText").value=a.button_text||"";document.getElementById("buttonUrl").value=a.button_url||"";document.getElementById("announcementFormTitle").textContent="Edit announcement";scrollTo({top:0,behavior:"smooth"});}
 async function saveAnnouncement(e){
-  e.preventDefault();
-  const id=document.getElementById("announcementId").value.trim();
-  const title=document.getElementById("aTitle").value.trim();
-  const message=document.getElementById("messageText").value.trim();
-  const status=String(document.getElementById("aStatus").value||"draft").toLowerCase();
-  const expiresValue=document.getElementById("expiresAt").value;
-  const current=id?__NamuAdminRecords.announcements.get(id):null;
-
-  if(!title||!message){showNotice("Title and announcement message are required.","error");return;}
-
-  const record={
-    title,
-    message,
-    status,
-    expires_at:expiresValue?new Date(expiresValue).toISOString():null,
-    button_text:document.getElementById("buttonText")?.value.trim()||null,
-    button_url:document.getElementById("buttonUrl")?.value.trim()||null,
-    published_at:status==="published"?(current?.published_at||new Date().toISOString()):null
-  };
-
-  if(record.expires_at && new Date(record.expires_at).getTime()<=Date.now()){
-    showNotice("Expiry must be a future date/time.","error");return;
-  }
-  if(record.button_url && !/^https?:\/\//i.test(record.button_url) && !record.button_url.startsWith("/")){
-    showNotice("Button link must start with https:// or /.","error");return;
-  }
-
-  showNotice("Saving announcement…");
+  e.preventDefault();const id=document.getElementById("announcementId").value;const status=document.getElementById("aStatus").value;
+  const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null,button_text:document.getElementById("buttonText")?.value.trim()||null,button_url:document.getElementById("buttonUrl")?.value.trim()||null};
+  if(status==="published" && !id) record.published_at=new Date().toISOString();
+  if(status==="published" && id) { const current=__NamuAdminRecords.announcements.get(id); if(!current?.published_at) record.published_at=new Date().toISOString(); }
   const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
-  if(res.error){showNotice("Could not save announcement: "+res.error.message,"error");return;}
-  showNotice(status==="published"?"Announcement published successfully.":"Announcement saved as draft.","success");
-  resetAnnouncement();
-  await loadAnnouncements();
+  if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
 }
-
-function previewAnnouncement(){
-  const title=document.getElementById("aTitle")?.value.trim();
-  const message=document.getElementById("messageText")?.value.trim();
-  const buttonText=document.getElementById("buttonText")?.value.trim();
-  const buttonUrl=document.getElementById("buttonUrl")?.value.trim();
-  if(!title||!message){showNotice("Enter a title and message before previewing.","error");return;}
-  openModal("Announcement preview",`<div class="cms-announcement-preview">
-    <div class="eyebrow">📢 Important Announcement</div>
-    <h2>${esc(title)}</h2>
-    <p>${esc(message).replace(/\n/g,"<br>")}</p>
-    ${buttonText?`<div class="modal-actions"><span class="btn btn-primary">${esc(buttonText)}</span></div>`:""}
-  </div>`);
-}
-
-function resetAnnouncement(){
-  document.getElementById("announcementForm")?.reset();
-  document.getElementById("announcementId").value="";
-  document.getElementById("announcementFormTitle").textContent="New announcement";
-}
-
-async function deleteAnnouncement(id){
-  if(!confirm("Delete this announcement permanently?"))return;
-  const {error}=await client.from("announcements").delete().eq("id",id);
-  if(error)showNotice("Could not delete announcement: "+error.message,"error");
-  else{showNotice("Announcement deleted.","success");await loadAnnouncements();}
-}
+function resetAnnouncement(){document.getElementById("announcementForm")?.reset();document.getElementById("announcementId").value="";document.getElementById("announcementFormTitle").textContent="New announcement";}
+async function deleteAnnouncement(id){if(!confirm("Delete this announcement?"))return;const {error}=await client.from("announcements").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Announcement deleted.","success");loadAnnouncements();}}
 
 async function eventsPage(){
   await requireAdmin();initNav();loadEvents();
@@ -460,7 +375,7 @@ async function loadSettings(){
 }
 async function saveSettings(e){
   e.preventDefault();const record={school_name:schoolName.value.trim(),logo_url:logoUrl.value.trim(),phone:phone.value.trim(),email:email.value.trim(),address:address.value.trim(),facebook_url:facebook.value.trim(),instagram_url:instagram.value.trim(),youtube_url:youtube.value.trim(),principal_message:principal.value.trim()};
-  const {error}=await client.from("website_settings").update(record).eq("id",1);if(error){showNotice(error.message,"error");return;}showNotice("School information saved.","success");
+  const {error}=await client.from("website_settings").update(record).eq("id",1);if(error){showNotice(error.message,"error");return;}showNotice("Website settings saved.","success");
 }
 
 // Single delegated listener for every data-admin-action button (table View/Edit/Delete,
