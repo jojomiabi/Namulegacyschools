@@ -89,7 +89,7 @@ function selectMedia(g,targetInputId,previewId){
 }
 async function uploadAndUseMedia(targetInputId,previewId,folder){
   const chooser=document.createElement("input"); chooser.type="file"; chooser.accept="image/*";
-  chooser.onchange=async()=>{const file=chooser.files[0];if(!file)return;try{showNotice("Uploading image…");const url=await NamuCMS.uploadImage(file,folder||"content");const title=file.name.replace(/\.[^.]+$/," ").trim();const {error}=await client.from("gallery").insert({album:"Uploaded from CMS",title,description:"",image_url:url});if(error)throw error;selectMedia({image_url:url,title,album:"Uploaded from CMS"},targetInputId,previewId);showNotice("Image uploaded and added to Gallery.","success");}catch(err){showNotice(err.message||"Upload failed.","error");}};chooser.click();
+  chooser.addEventListener("change", async ()=>{const file=chooser.files[0];if(!file)return;try{showNotice("Uploading image…");const url=await NamuCMS.uploadImage(file,folder||"content");const title=file.name.replace(/\.[^.]+$/," ").trim();const {error}=await client.from("gallery").insert({album:"Uploaded from CMS",title,description:"",image_url:url});if(error)throw error;selectMedia({image_url:url,title,album:"Uploaded from CMS"},targetInputId,previewId);showNotice("Image uploaded and added to Gallery.","success");}catch(err){showNotice(err.message||"Upload failed.","error");}});chooser.click();
 }
 
 async function counts(){
@@ -229,7 +229,8 @@ function editAnnouncement(a){document.getElementById("announcementId").value=a.i
 async function saveAnnouncement(e){
   e.preventDefault();const id=document.getElementById("announcementId").value;const status=document.getElementById("aStatus").value;
   const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null,button_text:document.getElementById("buttonText")?.value.trim()||null,button_url:document.getElementById("buttonUrl")?.value.trim()||null};
-  if(status==="published"&&!id)record.published_at=new Date().toISOString();
+  if(status==="published" && !id) record.published_at=new Date().toISOString();
+  if(status==="published" && id) { const current=__NamuAdminRecords.announcements.get(id); if(!current?.published_at) record.published_at=new Date().toISOString(); }
   const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
   if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
 }
@@ -366,3 +367,20 @@ async function saveSettings(e){
 }
 
 window.NamuAdmin={dashboard,postsPage,announcementsPage,eventsPage,galleryPage,settingsPage,enquiriesPage};
+
+
+// Explicit global exports for CSP-safe delegated actions.
+window.viewPost = viewPost;
+window.editPost = editPost;
+window.deletePost = deletePost;
+window.viewAnnouncement = viewAnnouncement;
+window.editAnnouncement = editAnnouncement;
+window.deleteAnnouncement = deleteAnnouncement;
+window.viewEvent = viewEvent;
+window.editEvent = editEvent;
+window.deleteEvent = deleteEvent;
+window.viewGallery = viewGallery;
+window.deleteGallery = deleteGallery;
+window.viewEnquiry = viewEnquiry;
+window.deleteEnquiry = deleteEnquiry;
+window.selectMedia = selectMedia;
