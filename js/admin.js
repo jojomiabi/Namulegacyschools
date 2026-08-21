@@ -346,11 +346,12 @@ function announcementStatus(a){
 function announcementPreviewHtml(a={}){
   const priority=a.priority||"normal";
   const icon=priority==="urgent"?"!":priority==="important"?"✦":"📢";
-  return `<div class="namu-announcement" data-priority="${esc(priority)}"><div class="namu-announcement__inner"><span class="namu-announcement__icon">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(priority)}</span><strong class="namu-announcement__title">${esc(a.title||"Your announcement title")}</strong><span class="namu-announcement__message">${esc(a.message||"Your announcement message will appear here.")}</span></div><button class="namu-announcement__close" type="button" aria-label="Close preview">×</button></div></div>`;
+  return `<div class="namu-announcement" data-priority="${esc(priority)}"><div class="namu-announcement__inner"><span class="namu-announcement__icon">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(priority)}</span><strong class="namu-announcement__title">${esc(a.title||"Your announcement title")}</strong><span class="namu-announcement__message"><span class="namu-announcement__ticker">${esc(a.message||"Your announcement message will appear here.")}</span></span></div><button class="namu-announcement__close" type="button" aria-label="Close preview">×</button></div></div>`;
 }
 function updateAnnouncementPreview(){
   const el=document.getElementById("announcementPreview"); if(!el)return;
   el.innerHTML=announcementPreviewHtml({title:document.getElementById("aTitle")?.value,message:document.getElementById("aMessage")?.value,priority:document.getElementById("aPriority")?.value});
+  const banner=el.querySelector(".namu-announcement"); if(banner) NamuCMS.initAnnouncementTicker(banner);
 }
 async function loadAnnouncements(){
   const {data,error}=await client.from("announcements").select("*").order("created_at",{ascending:false});

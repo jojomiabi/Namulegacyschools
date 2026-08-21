@@ -914,9 +914,35 @@ section { padding: 84px 0; }
   background: rgba(244,183,64,.16);
   color: var(--gold); font-size: 1rem;
 }
-.namu-announcement__copy { min-width: 0; flex: 1; display: flex; align-items: baseline; gap: 9px; }
-.namu-announcement__title { color: var(--white); font-weight: 700; font-size: .88rem; margin: 0; white-space: nowrap; }
-.namu-announcement__message { color: rgba(255,255,255,.84); margin: 0; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.namu-announcement__copy { min-width: 0; flex: 1; display: flex; align-items: center; gap: 9px; }
+.namu-announcement__title { color: var(--white); font-weight: 700; font-size: .88rem; margin: 0; white-space: nowrap; flex: 0 0 auto; }
+.namu-announcement__message {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1.3em;
+  overflow: hidden;
+}
+.namu-announcement__ticker {
+  position: absolute;
+  top: 0; left: 0;
+  display: inline-block;
+  white-space: nowrap;
+  color: rgba(255,255,255,.84);
+  font-size: .84rem;
+  will-change: transform;
+  animation: namu-ticker-scroll linear infinite;
+  animation-duration: var(--ticker-duration, 16s);
+  transform: translateX(var(--ticker-start, -100%));
+}
+@keyframes namu-ticker-scroll {
+  from { transform: translateX(var(--ticker-start, -100%)); }
+  to   { transform: translateX(var(--ticker-end, 100%)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .namu-announcement__message { overflow: hidden; text-overflow: ellipsis; }
+  .namu-announcement__ticker { position: static; animation: none; transform: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .namu-announcement__close {
   appearance: none; border: 0; background: transparent; color: rgba(255,255,255,.72);
   width: 34px; height: 34px; border-radius: 50%; cursor: pointer; font-size: 1.3rem; line-height: 1;
@@ -927,6 +953,7 @@ section { padding: 84px 0; }
   .namu-announcement__inner { width: min(100% - 22px, 1160px); min-height: 58px; gap: 9px; }
   .namu-announcement__copy { display: block; }
   .namu-announcement__title { display: block; font-size: .78rem; }
-  .namu-announcement__message { display: block; font-size: .76rem; white-space: nowrap; }
+  .namu-announcement__message { display: block; width: 100%; font-size: .76rem; margin-top: 2px; }
+  .namu-announcement__ticker { font-size: .76rem; }
   .namu-announcement__icon { width: 28px; height: 28px; flex-basis: 28px; }
 }

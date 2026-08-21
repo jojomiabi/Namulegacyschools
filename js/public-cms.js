@@ -52,9 +52,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     const banner=document.createElement("aside");
     banner.className="namu-announcement";banner.dataset.priority=a.priority||"normal";banner.setAttribute("aria-label","School announcement");
     const icon=a.priority==="urgent"?"!":a.priority==="important"?"✦":"📢";
-    banner.innerHTML=`<div class="namu-announcement__inner"><span class="namu-announcement__icon" aria-hidden="true">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(a.priority||"normal")}</span><strong class="namu-announcement__title">${esc(a.title)}</strong><span class="namu-announcement__message">${esc(a.message)}</span></div><button class="namu-announcement__close" type="button" aria-label="Dismiss announcement">×</button></div>`;
+    banner.innerHTML=`<div class="namu-announcement__inner"><span class="namu-announcement__icon" aria-hidden="true">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(a.priority||"normal")}</span><strong class="namu-announcement__title">${esc(a.title)}</strong><span class="namu-announcement__message"><span class="namu-announcement__ticker">${esc(a.message)}</span></span></div><button class="namu-announcement__close" type="button" aria-label="Dismiss announcement">×</button></div>`;
     banner.querySelector(".namu-announcement__close").addEventListener("click",()=>{localStorage.setItem(`namu-announcement-dismissed-${a.id}`,"1");banner.remove();});
     document.body.prepend(banner);
+    NamuCMS.initAnnouncementTicker(banner);
   }
 
   await loadAnnouncementBanner();

@@ -138,6 +138,35 @@ window.NamuCMS = (() => {
       } catch (_) {
         // Do not block database deletion if a legacy/missing image cannot be removed.
       }
+    },
+
+    // Sizes and speeds a scrolling announcement ticker so message length doesn't change
+    // perceived speed. Expects `root` to contain .namu-announcement__message (viewport,
+    // overflow:hidden) wrapping .namu-announcement__ticker (the moving text). Re-measures
+    // whenever the viewport or track resizes, so it stays correct across reflows/resizes.
+    initAnnouncementTicker(root) {
+      const viewport = root.querySelector(".namu-announcement__message");
+      const track = root.querySelector(".namu-announcement__ticker");
+      if (!viewport || !track) return;
+      const pxPerSecond = 70;
+      const minDuration = 8, maxDuration = 40;
+      const apply = () => {
+        const viewportWidth = viewport.clientWidth;
+        const trackWidth = track.scrollWidth;
+        if (!viewportWidth || !trackWidth) return;
+        const distance = trackWidth + viewportWidth;
+        const duration = Math.min(maxDuration, Math.max(minDuration, distance / pxPerSecond));
+        track.style.setProperty("--ticker-start", `${-trackWidth}px`);
+        track.style.setProperty("--ticker-end", `${viewportWidth}px`);
+        track.style.setProperty("--ticker-duration", `${duration}s`);
+      };
+      apply();
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(apply);
+        ro.observe(viewport); ro.observe(track);
+      } else {
+        window.addEventListener("resize", apply);
+      }
     }
   };
 })();
