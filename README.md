@@ -164,3 +164,9 @@ Public content queries now surface Supabase errors in the browser console and, w
 - Removed inline JavaScript and added a strict CSP with no `unsafe-eval`.
 - Added both id and name to every form control.
 - Added security headers.
+
+
+## v8 fixes
+- Removed CSP-blocked inline onclick handlers from admin action buttons and media picker; actions now use delegated event listeners.
+- Fixed announcement save to persist button_text and button_url.
+- Added visible homepage announcement banner styling.

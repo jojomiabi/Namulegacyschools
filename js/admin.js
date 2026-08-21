@@ -78,7 +78,8 @@ function mailto(email,subject,body){
 async function chooseMedia(targetInputId, previewId){
   const {data,error}=await client.from("gallery").select("id,album,title,image_url").order("created_at",{ascending:false});
   if(error){showNotice(error.message,"error");return;}
-  const items=(data||[]).map(g=>`<button class="media-picker-item" type="button" onclick='selectMedia(${JSON.stringify(g).replaceAll("'","&#39;")},"${targetInputId}","${previewId}")'><img src="${esc(g.image_url)}" alt=""><small>${esc(g.title||g.album||"Image")}</small></button>`).join("");
+  (data||[]).forEach(g=>__NamuAdminRecords.gallery.set(g.id,g));
+  const items=(data||[]).map(g=>`<button class="media-picker-item" type="button" data-admin-action="select-media" data-id="${g.id}" data-target="${targetInputId}" data-preview="${previewId}"><img src="${esc(g.image_url)}" alt=""><small>${esc(g.title||g.album||"Image")}</small></button>`).join("");
   openModal("Choose image from Gallery",`<div class="media-picker-grid">${items||"<p class=empty>No gallery images yet.</p>"}</div>`);
 }
 function selectMedia(g,targetInputId,previewId){
@@ -148,14 +149,15 @@ async function loadPosts(){
   const {data,error}=await client.from("posts").select("*").order("created_at",{ascending:false});
   const body=document.getElementById("postRows");
   if(error){showNotice(error.message,"error");return;}
+  __NamuAdminRecords.posts.clear(); (data||[]).forEach(p=>__NamuAdminRecords.posts.set(p.id,p));
   body.innerHTML=(data||[]).map(p=>`
     <tr><td>${p.featured_image?`<img class="thumb" src="${esc(p.featured_image)}" alt="">`:"—"}</td>
     <td><strong>${esc(p.title)}</strong><br><small>${esc(p.category||"News")}</small></td>
     <td><span class="badge ${p.status==="published"?"pub":"draft"}">${esc(p.status)}</span></td>
     <td>${fmt(p.published_at||p.created_at)}</td>
-    <td><button class="btn btn-outline btn-small" onclick='viewPost(${JSON.stringify(p).replaceAll("'","&#39;")})'>View</button>
-    <button class="btn btn-outline btn-small" onclick='editPost(${JSON.stringify(p).replaceAll("'","&#39;")})'>Edit</button>
-    <button class="btn btn-danger btn-small" onclick="deletePost('${p.id}')">Delete</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">No posts yet.</td></tr>`;
+    <td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="posts" data-id="${p.id}">View</button>
+    <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="posts" data-id="${p.id}">Edit</button>
+    <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="posts" data-id="${p.id}">Delete</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">No posts yet.</td></tr>`;
 }
 
 function viewPost(p){
@@ -164,7 +166,7 @@ function viewPost(p){
     ["Status",`<span class="badge ${p.status==="published"?"pub":"draft"}">${esc(p.status)}</span>`],
     ["Published",esc(fmt(p.published_at||""))],["Slug",esc(p.slug||"")]
   ])+`<div class="modal-message"><strong>Summary</strong><br>${esc(p.excerpt||"")}<br><br><strong>Content</strong><br>${esc(p.content||"")}</div>
-  <div class="modal-actions"><button class="btn btn-primary" onclick='closeModal();editPost(${JSON.stringify(p).replaceAll("'","&#39;")})'>Edit post</button></div>`);
+  <div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="posts" data-id="${p.id}">Edit post</button></div>`);
 }
 
 function editPost(p){
@@ -207,11 +209,12 @@ async function announcementsPage(){
 async function loadAnnouncements(){
   const {data,error}=await client.from("announcements").select("*").order("created_at",{ascending:false});
   const body=document.getElementById("announcementRows"); if(error){showNotice(error.message,"error");return;}
+  __NamuAdminRecords.announcements.clear(); (data||[]).forEach(a=>__NamuAdminRecords.announcements.set(a.id,a));
   body.innerHTML=(data||[]).map(a=>`<tr><td><strong>${esc(a.title)}</strong><br><small>${esc(a.message).slice(0,120)}</small></td>
   <td><span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span></td><td>${fmt(a.expires_at)||"No expiry"}</td>
-  <td><button class="btn btn-outline btn-small" onclick='viewAnnouncement(${JSON.stringify(a).replaceAll("'","&#39;")})'>View</button>
-  <button class="btn btn-outline btn-small" onclick='editAnnouncement(${JSON.stringify(a).replaceAll("'","&#39;")})'>Edit</button>
-  <button class="btn btn-danger btn-small" onclick="deleteAnnouncement('${a.id}')">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No announcements yet.</td></tr>`;
+  <td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="announcements" data-id="${a.id}">View</button>
+  <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="announcements" data-id="${a.id}">Edit</button>
+  <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="announcements" data-id="${a.id}">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No announcements yet.</td></tr>`;
 }
 
 function viewAnnouncement(a){
@@ -219,13 +222,13 @@ function viewAnnouncement(a){
     ["Title",esc(a.title)],["Status",`<span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span>`],
     ["Published",esc(fmt(a.published_at||""))],["Expires",esc(fmt(a.expires_at||""))]
   ])+`<div class="modal-message">${esc(a.message||"")}</div>
-  <div class="modal-actions"><button class="btn btn-primary" onclick='closeModal();editAnnouncement(${JSON.stringify(a).replaceAll("'","&#39;")})'>Edit announcement</button></div>`);
+  <div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="announcements" data-id="${a.id}">Edit announcement</button></div>`);
 }
 
 function editAnnouncement(a){document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("messageText").value=a.message||"";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("buttonText").value=a.button_text||"";document.getElementById("buttonUrl").value=a.button_url||"";document.getElementById("announcementFormTitle").textContent="Edit announcement";scrollTo({top:0,behavior:"smooth"});}
 async function saveAnnouncement(e){
   e.preventDefault();const id=document.getElementById("announcementId").value;const status=document.getElementById("aStatus").value;
-  const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null};
+  const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null,button_text:document.getElementById("buttonText")?.value.trim()||null,button_url:document.getElementById("buttonUrl")?.value.trim()||null};
   if(status==="published"&&!id)record.published_at=new Date().toISOString();
   const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
   if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
@@ -242,8 +245,9 @@ async function eventsPage(){
 }
 async function loadEvents(){
   const {data,error}=await client.from("events").select("*").order("event_date",{ascending:false});const body=document.getElementById("eventRows");if(error){showNotice(error.message,"error");return;}
-  body.innerHTML=(data||[]).map(e=>`<tr><td><strong>${esc(e.title)}</strong><br><small>${esc(e.location||"")}</small></td><td>${fmt(e.event_date)}</td><td><span class="badge ${e.status==="published"?"pub":"draft"}">${esc(e.status)}</span></td><td><button class="btn btn-outline btn-small" onclick='viewEvent(${JSON.stringify(e).replaceAll("'","&#39;")})'>View</button>
-  <button class="btn btn-outline btn-small" onclick='editEvent(${JSON.stringify(e).replaceAll("'","&#39;")})'>Edit</button> <button class="btn btn-danger btn-small" onclick="deleteEvent('${e.id}')">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No events yet.</td></tr>`;
+  __NamuAdminRecords.events.clear(); (data||[]).forEach(e=>__NamuAdminRecords.events.set(e.id,e));
+  body.innerHTML=(data||[]).map(e=>`<tr><td><strong>${esc(e.title)}</strong><br><small>${esc(e.location||"")}</small></td><td>${fmt(e.event_date)}</td><td><span class="badge ${e.status==="published"?"pub":"draft"}">${esc(e.status)}</span></td><td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="events" data-id="${e.id}">View</button>
+  <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="events" data-id="${e.id}">Edit</button> <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="events" data-id="${e.id}">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No events yet.</td></tr>`;
 }
 
 function viewEvent(e){
@@ -251,7 +255,7 @@ function viewEvent(e){
     ["Event",esc(e.title)],["Date",esc(fmt(e.event_date))],["Time",esc(e.event_time||"")],
     ["Location",esc(e.location||"")],["Status",`<span class="badge ${e.status==="published"?"pub":"draft"}">${esc(e.status)}</span>`]
   ])+`<div class="modal-message">${esc(e.description||"No description provided.")}</div>
-  <div class="modal-actions"><button class="btn btn-primary" onclick='closeModal();editEvent(${JSON.stringify(e).replaceAll("'","&#39;")})'>Edit event</button></div>`);
+  <div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="events" data-id="${e.id}">Edit event</button></div>`);
 }
 
 function editEvent(e){document.getElementById("eventId").value=e.id;document.getElementById("eTitle").value=e.title||"";document.getElementById("eDescription").value=e.description||"";document.getElementById("eventDate").value=e.event_date||"";document.getElementById("eventTime").value=e.event_time||"";document.getElementById("location").value=e.location||"";document.getElementById("eventImage").value=e.image_url||"";document.getElementById("eventImagePreview").innerHTML=e.image_url?`<img src="${esc(e.image_url)}" alt=""><span>Selected event image</span>`:"";document.getElementById("eStatus").value=e.status||"draft";document.getElementById("eventFormTitle").textContent="Edit event";scrollTo({top:0,behavior:"smooth"});}
@@ -270,8 +274,9 @@ async function galleryPage(){
 }
 async function loadGallery(){
   const {data,error}=await client.from("gallery").select("*").order("created_at",{ascending:false});const body=document.getElementById("galleryRows");if(error){showNotice(error.message,"error");return;}
-  body.innerHTML=(data||[]).map(g=>`<tr><td><img class="thumb" src="${esc(g.image_url)}" alt=""></td><td>${esc(g.album)}</td><td>${esc(g.title||"")}</td><td><button class="btn btn-outline btn-small" onclick='viewGallery(${JSON.stringify(g).replaceAll("'","&#39;")})'>View</button>
-  <button class="btn btn-danger btn-small" onclick="deleteGallery('${g.id}')">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No gallery images yet.</td></tr>`;
+  __NamuAdminRecords.gallery.clear(); (data||[]).forEach(g=>__NamuAdminRecords.gallery.set(g.id,g));
+  body.innerHTML=(data||[]).map(g=>`<tr><td><img class="thumb" src="${esc(g.image_url)}" alt=""></td><td>${esc(g.album)}</td><td>${esc(g.title||"")}</td><td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="gallery" data-id="${g.id}">View</button>
+  <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="gallery" data-id="${g.id}">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No gallery images yet.</td></tr>`;
 }
 async function saveGallery(e){
   e.preventDefault();const file=document.getElementById("galleryFile").files[0];if(!file){showNotice("Choose an image first.","error");return;}
@@ -281,7 +286,7 @@ async function saveGallery(e){
 function viewGallery(g){
   openModal("Gallery image",`<div style="text-align:center"><img src="${esc(g.image_url)}" alt="${esc(g.title||g.album)}" style="max-width:100%;max-height:430px;object-fit:contain;border-radius:10px"></div>`+
     detailRows([["Album",esc(g.album||"General")],["Title",esc(g.title||"")],["Description",esc(g.description||"")],["Added",esc(fmt(g.created_at||""))]])+
-    `<div class="modal-actions"><button class="btn btn-danger" onclick="closeModal();deleteGallery('${g.id}')">Delete image</button></div>`);
+    `<div class="modal-actions"><button class="btn btn-danger" data-admin-action="modal-delete" data-type="gallery" data-id="${g.id}">Delete image</button></div>`);
 }
 
 async function deleteGallery(id){
@@ -301,6 +306,7 @@ async function loadEnquiries(){
   const {data,error}=await client.from("enquiries").select("*").order("created_at",{ascending:false});
   const body=document.getElementById("enquiryRows");
   if(error){showNotice(error.message,"error");return;}
+  __NamuAdminRecords.enquiries.clear(); (data||[]).forEach(q=>__NamuAdminRecords.enquiries.set(q.id,q));
   body.innerHTML=(data||[]).map(q=>`
     <tr>
       <td><strong>${esc(q.name||"—")}</strong><br><small>${esc(q.email||"—")} ${q.phone?`· ${esc(q.phone)}`:""}</small></td>
@@ -309,8 +315,8 @@ async function loadEnquiries(){
       <td><span class="badge ${q.status==="new"?"pub":"draft"}">${esc(q.status||"new")}</span></td>
       <td>${fmt(q.created_at)}</td>
       <td>
-        <button class="btn btn-outline btn-small" onclick='viewEnquiry(${JSON.stringify(q).replaceAll("'","&#39;")})'>View</button>
-        <button class="btn btn-danger btn-small" onclick="deleteEnquiry('${q.id}')">Delete</button>
+        <button class="btn btn-outline btn-small" data-admin-action="view" data-type="enquiries" data-id="${q.id}">View</button>
+        <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="enquiries" data-id="${q.id}">Delete</button>
       </td>
     </tr>`).join("") || `<tr><td colspan="6" class="empty">No enquiries yet.</td></tr>`;
 }
