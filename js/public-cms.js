@@ -54,10 +54,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (homeNews) homeNews.innerHTML = posts.length ? posts.slice(0,3).map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
 
   const announcements = await safeQuery("Announcements", () => client.from("announcements")
-    .select("id,title,message,published_at,expires_at,status,button_text,button_url")
+    .select("*")
     .eq("status","published").order("published_at",{ascending:false}).limit(10));
   const now = Date.now();
-  const valid = announcements.filter(a => !a.expires_at || new Date(a.expires_at).getTime() >= now);
+  const valid = announcements.filter(a => !a.expires_at || Number.isNaN(new Date(a.expires_at).getTime()) || new Date(a.expires_at).getTime() >= now);
 
   const banner = document.querySelector("[data-cms-announcement-banner]");
   if (banner) {
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const eventCard = e => {
     const d = new Date(`${e.event_date}T12:00:00`);
     return `<article class="card cms-event-card">
-      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="${esc(e.title)}" loading="lazy" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:14px">` : ""}
+      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="${esc(e.title)}" loading="lazy">` : ""}
       <div class="event-date"><strong>${d.getDate()}</strong><span>${d.toLocaleString("en-NG",{month:"short"})}</span></div>
       <div><h3>${esc(e.title)}</h3><p style="margin:.35rem 0">${esc(e.description || "").slice(0,130)}</p>
       <small>${esc(e.event_time || "")}${e.location ? ` · ${esc(e.location)}` : ""}</small><br>
