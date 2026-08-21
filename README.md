@@ -1,0 +1,132 @@
+# Namu Legacy Schools — Website + Private Website CMS
+
+This build keeps the public Namu Legacy Schools website separate from SchoolOS.
+
+## Architecture
+
+- Public website: static HTML/CSS/JS on GitHub Pages.
+- Private CMS: `/admin/login.html`.
+- Database/authentication: Supabase.
+- Images: Supabase Storage bucket `school-images`.
+- Public site reads only published content.
+- Admin can create/edit/publish/delete posts, announcements, events and gallery images.
+- Website settings can be updated without editing website code.
+- Contact/admission enquiries are stored in a private admin inbox.
+- Deleting CMS posts/gallery items also removes their associated Storage file where possible.
+- Large uploaded photos are resized to max 1800px and JPEG-compressed before upload.
+
+## Important setup
+
+### 1. Create a NEW Supabase project
+
+Do not reuse the SchoolOS database.
+
+### 2. Run the SQL
+
+Open Supabase SQL Editor and run:
+
+`supabase/schema.sql`
+
+### 3. Create the first admin account
+
+In Supabase:
+Authentication → Users → Add user
+
+Create the administrator email/password.
+
+Copy that user's UUID and run:
+
+```sql
+insert into public.admin_users (user_id, display_name)
+values ('PASTE_AUTH_USER_UUID_HERE', 'School Administrator');
+```
+
+Do not put the service-role key anywhere in this website.
+
+### 4. Add the public Supabase credentials
+
+Edit:
+
+`js/supabase-config.js`
+
+Set:
+
+```js
+window.NAMU_SUPABASE_URL = "https://YOURPROJECT.supabase.co";
+window.NAMU_SUPABASE_ANON_KEY = "YOUR_PUBLIC_ANON_KEY";
+```
+
+Only the Supabase URL and public anon key belong here.
+
+### 5. Test locally
+
+Use a local static server rather than opening files directly.
+
+Example:
+
+```bash
+npx serve .
+```
+
+Then open:
+
+`/admin/login.html`
+
+### 6. Deploy
+
+Push the folder to GitHub Pages.
+
+Admin URL:
+
+`https://YOUR-GITHUB-USERNAME.github.io/Namulegacyschools/admin/login.html`
+
+The admin link is intentionally not placed in the public navigation.
+
+## What the administrator can manage
+
+- News / posts
+- Announcements
+- Events
+- Gallery images
+- Basic website settings
+
+## Security
+
+The admin pages are not secure merely because their URL is hidden. Supabase Auth and Row Level Security are the actual protection.
+
+Public users can read published website content. Only users listed in `admin_users` can modify CMS data.
+
+## Current content
+
+The original static content remains as a fallback. Once Supabase is configured and there is published CMS content, the News and Gallery containers on the corresponding pages are replaced by live CMS content.
+
+Before launch, replace remaining placeholder school information such as the `.example` email, real social links and placeholder gallery imagery.
+
+## Storage and database monitoring
+
+The admin dashboard calculates media usage from Supabase Storage object metadata and database size through an admin-only RPC. The dashboard currently displays 1 GB media storage and 500 MB database as reference values. **Verify the exact current Supabase plan limits at deployment**, because provider limits can change.
+
+The dashboard warns at 80% media usage and gives a critical warning at 90%. Uploaded images are resized/compressed, and deleting CMS posts/gallery items also removes their associated Storage file where possible.
+
+## Enquiries
+
+Public contact/admission forms write to `enquiries`. Visitors can submit but cannot read submissions. Only authorised admins can view, mark as read, and delete enquiries. The admin inbox is at `/admin/enquiries.html`.
+
+## Recommended next improvements
+
+- Rich text editor for posts
+- Image picker directly from the CMS for featured images/events
+- Draft preview
+- Scheduled publishing
+- Delete/restore bin
+- Multiple admin accounts
+- Activity/audit log
+- Contact/admissions form delivery
+
+
+## Admin UI improvements
+
+- Tablet/mobile sidebar uses a robust open/close interaction.
+- View actions open a clean responsive modal for posts, announcements, events, gallery items and enquiries.
+- Enquiry details provide direct email (`mailto:`) and phone actions. This opens the administrator's configured mail app; the website does not need to store an email password or SMTP credential.
+- For sending email without opening a mail app, a future server-side email provider can be connected through a secure backend/API.

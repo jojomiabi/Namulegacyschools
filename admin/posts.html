@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News & Posts | Namu Legacy Schools</title>
+<link rel="stylesheet" href="../css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
+</head><body>
+<div class="admin-shell">
+<aside class="sidebar">
+  <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
+  <nav class="side-nav">
+    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="announcements.html">Announcements</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a class="logout" href="#" data-logout>Sign out</a>
+  </nav>
+</aside>
+<div class="main">
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>News & Posts</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<main class="content"><div id="notice" class="notice" hidden></div>
+<div class="panel"><div class="panel-head"><h2 id="formTitle">New post</h2></div>
+<form id="postForm"><input type="hidden" id="postId">
+<div class="form-grid">
+<div class="field"><label for="title">Title *</label><input id="title" required></div>
+<div class="field"><label for="slug">URL slug</label><input id="slug" placeholder="auto-generated if empty"></div>
+<div class="field"><label for="category">Category</label><input id="category" value="News"></div>
+<div class="field"><label for="author">Author</label><input id="author" placeholder="Namu Legacy Schools"></div>
+<div class="field full"><label for="excerpt">Short summary</label><textarea id="excerpt" style="min-height:90px"></textarea></div>
+<div class="field full"><label for="content">Post content *</label><textarea id="content" required placeholder="Write the announcement or news story here…"></textarea></div>
+<div class="field"><label for="imageUrl">Featured image URL</label><input id="imageUrl" placeholder="Optional — use an uploaded/public image URL"></div>
+<div class="field"><label for="status">Status</label><select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
+</div><div class="actions"><button class="btn btn-primary" type="submit">Save post</button><button class="btn btn-outline" type="button" id="cancelPost">Clear</button></div></form></div>
+<div class="panel"><div class="panel-head"><h2>All posts</h2></div><div class="table-wrap"><table><thead><tr><th>Image</th><th>Post</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="postRows"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody></table></div></div>
+</main>
+</div></div>
+<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.postsPage());</script>
+</body></html>

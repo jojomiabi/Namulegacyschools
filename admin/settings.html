@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Website Settings | Namu Legacy Schools</title>
+<link rel="stylesheet" href="../css/admin.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
+</head><body>
+<div class="admin-shell">
+<aside class="sidebar">
+  <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
+  <nav class="side-nav">
+    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="announcements.html">Announcements</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a class="logout" href="#" data-logout>Sign out</a>
+  </nav>
+</aside>
+<div class="main">
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Website Settings</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<main class="content"><div id="notice" class="notice" hidden></div>
+<div class="panel"><div class="panel-head"><h2>Website settings</h2></div>
+<form id="settingsForm"><div class="form-grid">
+<div class="field"><label for="schoolName">School name</label><input id="schoolName"></div>
+<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl"></div>
+<div class="field"><label for="phone">Phone</label><input id="phone"></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email"></div>
+<div class="field full"><label for="address">Address</label><input id="address"></div>
+<div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url"></div>
+<div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url"></div>
+<div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url"></div>
+<div class="field full"><label for="principal">Principal's message</label><textarea id="principal"></textarea></div>
+</div><button class="btn btn-primary" type="submit">Save website settings</button></form></div>
+</main>
+</div></div>
+<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.settingsPage());</script>
+</body></html>
