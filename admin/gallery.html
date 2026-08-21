@@ -4,8 +4,8 @@
 <title>Gallery | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
-<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
-</head><body>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="gallery">
 <div class="admin-shell">
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
@@ -19,13 +19,12 @@
 <main class="content"><div id="notice" class="notice" hidden></div>
 <div class="panel"><div class="panel-head"><h2>Upload gallery image</h2></div>
 <form id="galleryForm"><div class="form-grid">
-<div class="field"><label for="album">Album</label><input id="album" value="General"></div>
-<div class="field"><label for="galleryTitle">Title</label><input id="galleryTitle"></div>
-<div class="field full"><label for="galleryDescription">Description</label><input id="galleryDescription"></div>
-<div class="field full"><label for="galleryFile">Image *</label><input id="galleryFile" type="file" accept="image/*" required></div>
+<div class="field"><label for="album">Album</label><input id="album" value="General" name="album"></div>
+<div class="field"><label for="galleryTitle">Title</label><input id="galleryTitle" name="galleryTitle"></div>
+<div class="field full"><label for="galleryDescription">Description</label><input id="galleryDescription" name="galleryDescription"></div>
+<div class="field full"><label for="galleryFile">Image *</label><input id="galleryFile" type="file" accept="image/*" required name="galleryFile"></div>
 </div><button class="btn btn-primary" type="submit">Upload image</button></form></div>
 <div class="panel"><div class="panel-head"><h2>Gallery images</h2></div><div class="table-wrap"><table><thead><tr><th>Preview</th><th>Album</th><th>Title</th><th>Actions</th></tr></thead><tbody id="galleryRows"></tbody></table></div></div>
 </main>
 </div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.galleryPage());</script>
 </body></html>

@@ -48,57 +48,7 @@
 
   <section>
     <div class="container">
-      <div class="grid-3" data-cms-news>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Admissions · </span>
-            <h3>New session admissions now open</h3>
-            <p>Applications for the upcoming academic session are now open across all levels, from creche through senior secondary.</p>
-            <a href="admissions.html" class="btn btn-outline" style="padding:8px 18px;font-size:0.85rem;margin-top:10px;">Apply Now</a>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Announcement ·</span>
-            <h3>Resumption date for new term</h3>
-            <p>Details on resumption dates, fees, and requirements for the new term have been released to all parents.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Event ·</span>
-            <h3>Inter-house sports day</h3>
-            <p>Pupils competed with pride and sportsmanship at this term's inter-house sports day, capped off with an awards ceremony.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Event · </span>
-            <h3>Cultural &amp; prize-giving day</h3>
-            <p>A celebration of our pupils' academic and extracurricular achievements throughout the term.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Announcement ·</span>
-            <h3>Parent-teacher conference schedule</h3>
-            <p>Parents are invited to meet with class teachers to discuss learners' progress this term.</p>
-          </div>
-        </article>
-        <article class="news-card">
-          <div class="news-thumb">Namu Legacy</div>
-          <div class="news-body">
-            <span class="news-date">Event · </span>
-            <h3>Career and vocational day</h3>
-            <p>Secondary pupils explored future career paths through talks and hands-on activities.</p>
-          </div>
-        </article>
-      </div>
+      <div class="grid-3" data-cms-news><div class="empty">Loading published news…</div></div>
     </div>
   </section>
 
@@ -163,13 +113,5 @@
 <script src="js/cms-client.js"></script>
 <script src="js/public-cms.js"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
-  document.querySelectorAll("[data-public-list]").forEach(el=>{
-    if(!el.children.length && !el.textContent.trim()){
-      el.innerHTML='<div class="public-content-fallback" style="padding:24px;text-align:center;color:#687386">No published content is available yet.</div>';
-    }
-  });
-},1800));
-</script></body>
+</body>
 </html>

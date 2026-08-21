@@ -4,8 +4,8 @@
 <title>Website Settings | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
-<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
-</head><body>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="settings">
 <div class="admin-shell">
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
@@ -19,17 +19,16 @@
 <main class="content"><div id="notice" class="notice" hidden></div>
 <div class="panel"><div class="panel-head"><h2>Website settings</h2></div>
 <form id="settingsForm"><div class="form-grid">
-<div class="field"><label for="schoolName">School name</label><input id="schoolName"></div>
-<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl"></div>
-<div class="field"><label for="phone">Phone</label><input id="phone"></div>
-<div class="field"><label for="email">Email</label><input id="email" type="email"></div>
-<div class="field full"><label for="address">Address</label><input id="address"></div>
-<div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url"></div>
-<div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url"></div>
-<div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url"></div>
-<div class="field full"><label for="principal">Principal's message</label><textarea id="principal"></textarea></div>
+<div class="field"><label for="schoolName">School name</label><input id="schoolName" name="schoolName"></div>
+<div class="field"><label for="logoUrl">Logo URL</label><input id="logoUrl" name="logoUrl"></div>
+<div class="field"><label for="phone">Phone</label><input id="phone" name="phone"></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" name="email"></div>
+<div class="field full"><label for="address">Address</label><input id="address" name="address"></div>
+<div class="field"><label for="facebook">Facebook URL</label><input id="facebook" type="url" name="facebook"></div>
+<div class="field"><label for="instagram">Instagram URL</label><input id="instagram" type="url" name="instagram"></div>
+<div class="field"><label for="youtube">YouTube URL</label><input id="youtube" type="url" name="youtube"></div>
+<div class="field full"><label for="principal">Principal's message</label><textarea id="principal" name="principal"></textarea></div>
 </div><button class="btn btn-primary" type="submit">Save website settings</button></form></div>
 </main>
 </div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.settingsPage());</script>
 </body></html>

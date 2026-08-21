@@ -192,13 +192,5 @@
 <script src="js/public-cms.js"></script>
 
 <!-- Website CMS admin: /admin/login.html -->
-<script>
-document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
-  document.querySelectorAll("[data-public-list]").forEach(el=>{
-    if(!el.children.length && !el.textContent.trim()){
-      el.innerHTML='<div class="public-content-fallback" style="padding:24px;text-align:center;color:#687386">No published content is available yet.</div>';
-    }
-  });
-},1800));
-</script></body>
+</body>
 </html>

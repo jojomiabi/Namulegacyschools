@@ -13,7 +13,7 @@
 .post-page{padding:70px 0 90px}.post-wrap{max-width:900px;margin:auto}.post-meta{color:#647089;font-size:.88rem;margin-bottom:14px}.post-title{font-family:var(--font-display);font-size:clamp(2.2rem,5vw,4.2rem);line-height:1.05;color:var(--deep);margin:0 0 24px}.post-hero{width:100%;max-height:520px;object-fit:cover;border-radius:18px;margin:10px 0 34px}.post-content{font-size:1.05rem;line-height:1.9;color:#35415a}.post-content p{margin:0 0 1.2em}.post-content h2,.post-content h3{font-family:var(--font-display);color:var(--deep);margin:1.6em 0 .6em}.post-back{margin-bottom:28px}.post-loading{text-align:center;padding:80px 20px;color:#647089}.post-error{text-align:center;padding:80px 20px}.post-error h1{font-family:var(--font-display);color:var(--deep)}
 </style>
 </head>
-<body>
+<body data-page="post">
 <a href="#main" class="skip-link">Skip to content</a>
 <header class="site-header">
   <div class="container nav">
@@ -30,28 +30,6 @@
 <script src="js/main.js"></script>
 <script src="js/vendor/supabase.js"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/cms-client.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', async () => {
-  const root=document.getElementById('postRoot');
-  const slug=new URLSearchParams(location.search).get('slug');
-  const esc=NamuCMS.escapeHtml;
-  if(!slug){root.innerHTML='<div class="post-error"><h1>Post not found</h1><p>No post was selected.</p><a class="btn btn-primary" href="news.html">Back to News</a></div>';return;}
-  if(!NamuCMS.configured){root.innerHTML='<div class="post-error"><h1>News unavailable</h1><p>The website content service is not connected.</p><a class="btn btn-primary" href="news.html">Back to News</a></div>';return;}
-  const {data:p,error}=await NamuCMS.client.from('posts').select('id,title,slug,excerpt,content,featured_image,category,author,published_at').eq('slug',slug).eq('status','published').maybeSingle();
-  if(error||!p){root.innerHTML='<div class="post-error"><h1>Post not found</h1><p>This post may have been removed or is no longer published.</p><a class="btn btn-primary" href="news.html">Back to News</a></div>';return;}
-  document.title=`${p.title} | Namu Legacy Schools`;
-  const paragraphs=esc(p.content||'').split(/\n\s*\n/).map(x=>`<p>${x.replace(/\n/g,'<br>')}</p>`).join('');
-  root.innerHTML=`<div class="post-back"><a href="news.html" class="btn btn-outline">← Back to News</a></div><div class="post-meta">${esc(NamuCMS.formatDate(p.published_at))} · ${esc(p.category||'News')}${p.author?` · ${esc(p.author)}`:''}</div><h1 class="post-title">${esc(p.title)}</h1>${p.featured_image?`<img class="post-hero" src="${esc(p.featured_image)}" alt="${esc(p.title)}">`:''}<div class="post-content">${paragraphs}</div>`;
-});
-</script>
-<script>
-document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
-  document.querySelectorAll("[data-public-list]").forEach(el=>{
-    if(!el.children.length && !el.textContent.trim()){
-      el.innerHTML='<div class="public-content-fallback" style="padding:24px;text-align:center;color:#687386">No published content is available yet.</div>';
-    }
-  });
-},1800));
-</script></body>
+<script src="js/cms-client.js"></script><script src="js/page-init.js"></script>
+</body>
 </html>

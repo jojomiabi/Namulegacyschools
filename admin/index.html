@@ -4,8 +4,8 @@
 <title>Dashboard | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
-<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
-</head><body>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="index">
 <div class="admin-shell">
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
@@ -30,5 +30,4 @@
 <div class="panel"><div class="panel-head"><h2>Recent posts</h2><a href="posts.html">Manage posts</a></div><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Date</th></tr></thead><tbody id="recentPosts"><tr><td colspan="3" class="loading">Loading…</td></tr></tbody></table></div></div>
 </main>
 </div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.dashboard());</script>
 </body></html>

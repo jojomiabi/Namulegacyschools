@@ -4,8 +4,8 @@
 <title>Announcements | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
-<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
-</head><body>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="announcements">
 <div class="admin-shell">
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
@@ -18,14 +18,13 @@
 <header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Announcements</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
 <main class="content"><div id="notice" class="notice" hidden></div>
 <div class="panel"><div class="panel-head"><h2 id="announcementFormTitle">New announcement</h2></div>
-<form id="announcementForm"><input type="hidden" id="announcementId"><div class="form-grid">
-<div class="field full"><label for="aTitle">Title *</label><input id="aTitle" required></div>
-<div class="field full"><label for="messageText">Announcement *</label><textarea id="messageText" required></textarea></div>
-<div class="field"><label for="aStatus">Status</label><select id="aStatus"><option value="draft">Draft</option><option value="published">Published</option></select></div>
-<div class="field"><label for="expiresAt">Expiry date/time</label><input id="expiresAt" type="datetime-local"></div>
+<form id="announcementForm"><input type="hidden" id="announcementId" name="announcementId"><div class="form-grid">
+<div class="field full"><label for="aTitle">Title *</label><input id="aTitle" required name="aTitle"></div>
+<div class="field full"><label for="messageText">Announcement *</label><textarea id="messageText" required name="messageText"></textarea></div>
+<div class="field"><label for="aStatus">Status</label><select id="aStatus" name="aStatus"><option value="draft">Draft</option><option value="published">Published</option></select></div>
+<div class="field"><label for="expiresAt">Expiry date/time</label><input id="expiresAt" type="datetime-local" name="expiresAt"></div>
 </div><div class="actions"><button class="btn btn-primary" type="submit">Save announcement</button><button class="btn btn-outline" type="button" id="cancelAnnouncement">Clear</button></div></form></div>
 <div class="panel"><div class="panel-head"><h2>All announcements</h2></div><div class="table-wrap"><table><thead><tr><th>Announcement</th><th>Status</th><th>Expires</th><th>Actions</th></tr></thead><tbody id="announcementRows"></tbody></table></div></div>
 </main>
 </div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.announcementsPage());</script>
 </body></html>

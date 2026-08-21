@@ -4,8 +4,8 @@
 <title>News & Posts | Namu Legacy Schools</title>
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
-<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script>
-</head><body>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+</head><body data-admin-page="posts">
 <div class="admin-shell">
 <aside class="sidebar">
   <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
@@ -18,19 +18,18 @@
 <header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>News & Posts</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
 <main class="content"><div id="notice" class="notice" hidden></div>
 <div class="panel"><div class="panel-head"><h2 id="formTitle">New post</h2></div>
-<form id="postForm"><input type="hidden" id="postId">
+<form id="postForm"><input type="hidden" id="postId" name="postId">
 <div class="form-grid">
-<div class="field"><label for="title">Title *</label><input id="title" required></div>
-<div class="field"><label for="slug">URL slug</label><input id="slug" placeholder="auto-generated if empty"></div>
-<div class="field"><label for="category">Category</label><input id="category" value="News"></div>
-<div class="field"><label for="author">Author</label><input id="author" placeholder="Namu Legacy Schools"></div>
-<div class="field full"><label for="excerpt">Short summary</label><textarea id="excerpt" style="min-height:90px"></textarea></div>
-<div class="field full"><label for="content">Post content *</label><textarea id="content" required placeholder="Write the announcement or news story here…"></textarea></div>
-<div class="field full"><label>Featured image</label><input id="imageUrl" type="hidden"><div class="actions"><button class="btn btn-outline" type="button" id="choosePostImage">Choose from Gallery</button><button class="btn btn-outline" type="button" id="uploadPostImage">Upload New Image</button></div><div id="postImagePreview" class="selected-media"></div></div>
-<div class="field"><label for="status">Status</label><select id="status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
+<div class="field"><label for="title">Title *</label><input id="title" required name="title"></div>
+<div class="field"><label for="slug">URL slug</label><input id="slug" placeholder="auto-generated if empty" name="slug"></div>
+<div class="field"><label for="category">Category</label><input id="category" value="News" name="category"></div>
+<div class="field"><label for="author">Author</label><input id="author" placeholder="Namu Legacy Schools" name="author"></div>
+<div class="field full"><label for="excerpt">Short summary</label><textarea id="excerpt" style="min-height:90px" name="excerpt"></textarea></div>
+<div class="field full"><label for="content">Post content *</label><textarea id="content" required placeholder="Write the announcement or news story here…" name="content"></textarea></div>
+<div class="field full"><label>Featured image</label><input id="imageUrl" type="hidden" name="imageUrl"><div class="actions"><button class="btn btn-outline" type="button" id="choosePostImage">Choose from Gallery</button><button class="btn btn-outline" type="button" id="uploadPostImage">Upload New Image</button></div><div id="postImagePreview" class="selected-media"></div></div>
+<div class="field"><label for="status">Status</label><select id="status" name="status"><option value="draft">Draft</option><option value="published">Published</option></select></div>
 </div><div class="actions"><button class="btn btn-primary" type="submit">Save post</button><button class="btn btn-outline" type="button" id="cancelPost">Clear</button></div></form></div>
 <div class="panel"><div class="panel-head"><h2>All posts</h2></div><div class="table-wrap"><table><thead><tr><th>Image</th><th>Post</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead><tbody id="postRows"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody></table></div></div>
 </main>
 </div></div>
-<script>document.addEventListener("DOMContentLoaded",()=>NamuAdmin.postsPage());</script>
 </body></html>

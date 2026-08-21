@@ -48,17 +48,7 @@
 
   <section>
     <div class="container">
-      <div class="gallery-grid" data-cms-gallery>
-        <figure><figcaption>Classroom Learning<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Sports Day<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Prize Giving<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Assembly<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Cultural Day<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Library / Reading<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Graduation<br><span class="needs-content">add photo</span></figcaption></figure>
-        <figure><figcaption>Extracurriculars<br><span class="needs-content">add photo</span></figcaption></figure>
-      </div>
-      <p style="text-align:center;margin-top:32px;color:var(--ink-soft);">These tiles are placeholders — swap each one for a real photo (recommend square-ish, at least 800×600px) once available.</p>
+      <div class="gallery-grid" data-cms-gallery><div class="empty">Loading gallery…</div></div>
     </div>
   </section>
 
@@ -111,13 +101,5 @@
 <script src="js/cms-client.js"></script>
 <script src="js/public-cms.js"></script>
 
-<script>
-document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
-  document.querySelectorAll("[data-public-list]").forEach(el=>{
-    if(!el.children.length && !el.textContent.trim()){
-      el.innerHTML='<div class="public-content-fallback" style="padding:24px;text-align:center;color:#687386">No published content is available yet.</div>';
-    }
-  });
-},1800));
-</script></body>
+</body>
 </html>

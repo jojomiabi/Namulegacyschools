@@ -156,3 +156,11 @@ The Supabase browser SDK is bundled into `js/vendor/supabase.js` during the Verc
 
 ## v6 public CMS test fix
 Public content queries now surface Supabase errors in the browser console and, when `?cmsdebug=1` is added to a public URL, in a temporary diagnostic panel. Posts, announcements, events and gallery sections fail independently instead of silently disappearing.
+
+
+## v7 fixes
+- Public News and Gallery are CMS-only; all hard-coded cards/placeholders were removed.
+- Rebuilt public-cms.js with real newlines; the v6 version had literal `\\n` characters and did not execute correctly.
+- Removed inline JavaScript and added a strict CSP with no `unsafe-eval`.
+- Added both id and name to every form control.
+- Added security headers.

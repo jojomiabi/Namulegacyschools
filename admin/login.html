@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="../css/admin.css">
 <script src="../js/vendor/supabase.js"></script>
 <script src="../js/supabase-config.js"></script>
-<script src="../js/cms-client.js"></script>
+<script src="../js/cms-client.js"></script><script src="../js/page-init.js"></script>
 </head>
-<body>
+<body data-page="admin-login">
 <main class="login-page">
   <section class="login-card">
     <div class="login-brand">
@@ -18,29 +18,10 @@
     </div>
     <div id="message" class="notice" hidden></div>
     <form id="loginForm">
-      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="username" required name="email"></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required name="password"></div>
       <button class="btn btn-primary" style="width:100%" type="submit">Sign in</button>
     </form>
   </section>
 </main>
-<script>
-const message=document.getElementById("message");
-function show(text,error=false){message.hidden=false;message.textContent=text;message.className="notice"+(error?" error":"");}
-if(!NamuCMS.configured){show("CMS is not configured yet. Add your Supabase URL and anon key in js/supabase-config.js.",true);}
-else{
-  NamuCMS.currentAdmin().then(admin=>{if(admin) location.href="index.html";});
-  document.getElementById("loginForm").addEventListener("submit",async e=>{
-    e.preventDefault(); show("Signing in...");
-    const {error}=await NamuCMS.client.auth.signInWithPassword({
-      email:document.getElementById("email").value.trim(),
-      password:document.getElementById("password").value
-    });
-    if(error){show(error.message,true);return;}
-    const admin=await NamuCMS.currentAdmin();
-    if(!admin){await NamuCMS.client.auth.signOut();show("This account is not authorised as a website administrator.",true);return;}
-    location.href="index.html";
-  });
-}
-</script>
 </body></html>
