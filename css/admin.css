@@ -62,3 +62,16 @@ body.modal-open{overflow:hidden}
 .modal-message{word-break:break-word}
 
 .media-picker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.media-picker-item{border:1px solid var(--line);border-radius:10px;background:#fff;padding:6px;cursor:pointer;text-align:left}.media-picker-item:hover{border-color:var(--sky);box-shadow:0 4px 18px rgba(0,0,0,.08)}.media-picker-item img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:7px}.media-picker-item small{display:block;padding:7px 3px 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}.selected-media{display:flex;gap:12px;align-items:center;margin-top:10px}.selected-media img{width:92px;height:70px;object-fit:cover;border-radius:8px}.cms-event-card{display:flex;gap:16px;align-items:flex-start}.cms-event-card .event-date{min-width:64px;text-align:center;background:var(--sky-dim);border-radius:10px;padding:9px 7px}.cms-event-card .event-date strong{display:block;font-size:1.25rem;color:var(--deep)}.cms-event-card .event-date span{font-size:.72rem;text-transform:uppercase;color:var(--ink-soft)}
+
+/* Announcement manager */
+.announcement-editor { border: 1px solid var(--line); background: linear-gradient(145deg,#fff,#fbfdff); }
+.announcement-help { color: var(--muted); font-size: .88rem; margin: -6px 0 18px; }
+.announcement-preview { margin-top: 16px; padding: 0; overflow: hidden; border-radius: 12px; border: 1px solid var(--line); }
+.announcement-preview-label { padding: 9px 12px; background: #f6f8fb; color: var(--muted); font-size: .74rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.announcement-preview .namu-announcement { position: relative; box-shadow: none; }
+.status-pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 9px; font-size:.72rem; font-weight:700; text-transform:capitalize; }
+.status-pill.published { background:#e8f7ee; color:#187343; }
+.status-pill.draft { background:#eef1f5; color:#5d6878; }
+.status-pill.expired { background:#f8e8e8; color:#9a3030; }
+.priority-pill { font-size:.72rem; font-weight:700; text-transform:capitalize; }
+.priority-pill.urgent { color:#b42318; }.priority-pill.important { color:#17608b; }.priority-pill.normal { color:#667085; }

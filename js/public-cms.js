@@ -3,6 +3,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (!window.NamuCMS || !NamuCMS.configured) return;
   const esc = NamuCMS.escapeHtml;
   const client = NamuCMS.client;
+  const now = Date.now();
 
   async function safeQuery(label, factory, fallback = []) {
     try {
@@ -33,6 +34,30 @@ document.addEventListener("DOMContentLoaded", async () => {
     row.textContent = `${label}: ${err?.message || err?.details || String(err)}`;
     box.appendChild(row);
   }
+
+  async function loadAnnouncementBanner(){
+    const items = await safeQuery("Announcements", () => client.from("announcements")
+      .select("id,title,message,priority,publish_at,expires_at")
+      .eq("status","published")
+      .or(`publish_at.is.null,publish_at.lte.${new Date().toISOString()}`)
+      .or(`expires_at.is.null,expires_at.gt.${new Date().toISOString()}`)
+      .order("priority",{ascending:false})
+      .order("publish_at",{ascending:false}));
+    if(!items.length) return;
+    const rank={urgent:3,important:2,normal:1};
+    items.sort((a,b)=>(rank[b.priority||"normal"]-rank[a.priority||"normal"]) || (new Date(b.publish_at||0)-new Date(a.publish_at||0)));
+    const a=items[0];
+    const dismissed=localStorage.getItem(`namu-announcement-dismissed-${a.id}`)==="1";
+    if(dismissed) return;
+    const banner=document.createElement("aside");
+    banner.className="namu-announcement";banner.dataset.priority=a.priority||"normal";banner.setAttribute("aria-label","School announcement");
+    const icon=a.priority==="urgent"?"!":a.priority==="important"?"✦":"📢";
+    banner.innerHTML=`<div class="namu-announcement__inner"><span class="namu-announcement__icon" aria-hidden="true">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(a.priority||"normal")}</span><strong class="namu-announcement__title">${esc(a.title)}</strong><span class="namu-announcement__message">${esc(a.message)}</span></div><button class="namu-announcement__close" type="button" aria-label="Dismiss announcement">×</button></div>`;
+    banner.querySelector(".namu-announcement__close").addEventListener("click",()=>{localStorage.setItem(`namu-announcement-dismissed-${a.id}`,"1");banner.remove();});
+    document.body.prepend(banner);
+  }
+
+  await loadAnnouncementBanner();
 
   const renderPost = p => `<article class="news-card">
     <div class="news-thumb">${p.featured_image ? `<img src="${esc(p.featured_image)}" alt="${esc(p.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : "Namu Legacy"}</div>

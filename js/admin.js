@@ -8,6 +8,7 @@ const client = NamuCMS.client;
 const __NamuAdminRecords = {
   posts: new Map(),
   events: new Map(),
+  announcements: new Map(),
   gallery: new Map(),
   enquiries: new Map()
 };
@@ -104,7 +105,7 @@ async function uploadAndUseMedia(targetInputId,previewId,folder){
 }
 
 async function counts(){
-  const tables=["posts","events","gallery"];
+  const tables=["posts","events","announcements","gallery"];
   for(const t of tables){
     const {count}=await client.from(t).select("*",{count:"exact",head:true});
     const el=document.querySelector(`[data-count="${t}"]`); if(el) el.textContent=count??0;
@@ -327,6 +328,54 @@ async function deleteEnquiry(id){
   if(error)showNotice(error.message,"error");else{showNotice("Enquiry deleted.","success");loadEnquiries();}
 }
 
+
+async function announcementsPage(){
+  await requireAdmin();initNav();loadAnnouncements();
+  document.getElementById("announcementForm")?.addEventListener("submit",saveAnnouncement);
+  document.getElementById("cancelAnnouncement")?.addEventListener("click",resetAnnouncement);
+  document.querySelectorAll("#aTitle,#aMessage,#aPriority").forEach(el=>el.addEventListener("input",updateAnnouncementPreview));
+  updateAnnouncementPreview();
+}
+function announcementStatus(a){
+  if(a.status!=="published") return a.status||"draft";
+  const now=Date.now();
+  if(a.publish_at && new Date(a.publish_at).getTime()>now) return "scheduled";
+  if(a.expires_at && new Date(a.expires_at).getTime()<=now) return "expired";
+  return "published";
+}
+function announcementPreviewHtml(a={}){
+  const priority=a.priority||"normal";
+  const icon=priority==="urgent"?"!":priority==="important"?"✦":"📢";
+  return `<div class="namu-announcement" data-priority="${esc(priority)}"><div class="namu-announcement__inner"><span class="namu-announcement__icon">${icon}</span><div class="namu-announcement__copy"><span class="namu-announcement__badge">${esc(priority)}</span><strong class="namu-announcement__title">${esc(a.title||"Your announcement title")}</strong><span class="namu-announcement__message">${esc(a.message||"Your announcement message will appear here.")}</span></div><button class="namu-announcement__close" type="button" aria-label="Close preview">×</button></div></div>`;
+}
+function updateAnnouncementPreview(){
+  const el=document.getElementById("announcementPreview"); if(!el)return;
+  el.innerHTML=announcementPreviewHtml({title:document.getElementById("aTitle")?.value,message:document.getElementById("aMessage")?.value,priority:document.getElementById("aPriority")?.value});
+}
+async function loadAnnouncements(){
+  const {data,error}=await client.from("announcements").select("*").order("created_at",{ascending:false});
+  const body=document.getElementById("announcementRows"); if(!body)return;
+  if(error){showNotice(error.message,"error");return;}
+  __NamuAdminRecords.announcements.clear();(data||[]).forEach(a=>__NamuAdminRecords.announcements.set(a.id,a));
+  body.innerHTML=(data||[]).map(a=>{const st=announcementStatus(a);return `<tr><td><strong>${esc(a.title)}</strong><br><small>${esc((a.message||"").slice(0,100))}</small></td><td><span class="priority-pill ${esc(a.priority||"normal")}">${esc(a.priority||"normal")}</span></td><td><span class="status-pill ${st}">${esc(st)}</span></td><td>${esc(fmt(a.publish_at||a.created_at))}</td><td>${a.expires_at?esc(fmt(a.expires_at)):"Never"}</td><td><button class="btn btn-outline btn-small" data-admin-action="edit" data-type="announcements" data-id="${a.id}">Edit</button> <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="announcements" data-id="${a.id}">Delete</button></td></tr>`}).join("")||`<tr><td colspan="6" class="empty">No announcements yet.</td></tr>`;
+}
+function editAnnouncement(a){
+  document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("aMessage").value=a.message||"";document.getElementById("aPriority").value=a.priority||"normal";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("aPublishAt").value=a.publish_at?new Date(a.publish_at).toISOString().slice(0,16):"";document.getElementById("aExpiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("announcementFormTitle").textContent="Edit announcement";updateAnnouncementPreview();scrollTo({top:0,behavior:"smooth"});
+}
+async function saveAnnouncement(e){
+  e.preventDefault();
+  const id=document.getElementById("announcementId").value;
+  const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("aMessage").value.trim(),priority:document.getElementById("aPriority").value,status:document.getElementById("aStatus").value,publish_at:document.getElementById("aPublishAt").value?new Date(document.getElementById("aPublishAt").value).toISOString():null,expires_at:document.getElementById("aExpiresAt").value?new Date(document.getElementById("aExpiresAt").value).toISOString():null};
+  if(!record.title||!record.message){showNotice("Title and message are required.","error");return;}
+  if(record.expires_at && record.publish_at && new Date(record.expires_at)<=new Date(record.publish_at)){showNotice("Expiry must be after publish time.","error");return;}
+  if(!id){ const {data:{user}}=await client.auth.getUser(); if(user) record.created_by=user.id; }
+  const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
+  if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
+}
+function resetAnnouncement(){document.getElementById("announcementForm")?.reset();document.getElementById("announcementId").value="";document.getElementById("announcementFormTitle").textContent="New announcement";document.getElementById("aPriority").value="normal";document.getElementById("aStatus").value="draft";updateAnnouncementPreview();}
+function viewAnnouncement(a){openModal("Announcement details",detailRows([["Title",esc(a.title)], ["Message",esc(a.message).replace(/\n/g,"<br>")],["Priority",esc(a.priority||"normal")],["Status",esc(announcementStatus(a))],["Publish",esc(fmt(a.publish_at||a.created_at))],["Expires",a.expires_at?esc(fmt(a.expires_at)):"Never"]])+`<div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="announcements" data-id="${a.id}">Edit announcement</button></div>`);}
+async function deleteAnnouncement(id){if(!confirm("Delete this announcement permanently?"))return;const {error}=await client.from("announcements").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Announcement deleted.","success");loadAnnouncements();}}
+
 async function settingsPage(){
   await requireAdmin();initNav();loadSettings();
   document.getElementById("settingsForm")?.addEventListener("submit",saveSettings);
@@ -344,9 +393,9 @@ async function saveSettings(e){
 // Single delegated listener for every data-admin-action button (table View/Edit/Delete,
 // modal View->Edit/Delete, and the media picker). Buttons carry data-type + data-id; the
 // matching record is looked up from __NamuAdminRecords rather than re-fetched.
-const __viewHandlers = {posts:viewPost, events:viewEvent, gallery:viewGallery, enquiries:viewEnquiry};
-const __editHandlers = {posts:editPost, events:editEvent};
-const __deleteHandlers = {posts:deletePost, events:deleteEvent, gallery:deleteGallery, enquiries:deleteEnquiry};
+const __viewHandlers = {posts:viewPost, events:viewEvent, announcements:viewAnnouncement, gallery:viewGallery, enquiries:viewEnquiry};
+const __editHandlers = {posts:editPost, events:editEvent, announcements:editAnnouncement};
+const __deleteHandlers = {posts:deletePost, events:deleteEvent, announcements:deleteAnnouncement, gallery:deleteGallery, enquiries:deleteEnquiry};
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-admin-action]");
@@ -380,6 +429,9 @@ window.deletePost = deletePost;
 window.viewEvent = viewEvent;
 window.editEvent = editEvent;
 window.deleteEvent = deleteEvent;
+window.viewAnnouncement = viewAnnouncement;
+window.editAnnouncement = editAnnouncement;
+window.deleteAnnouncement = deleteAnnouncement;
 window.viewGallery = viewGallery;
 window.deleteGallery = deleteGallery;
 window.viewEnquiry = viewEnquiry;

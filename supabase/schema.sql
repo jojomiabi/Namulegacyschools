@@ -5,8 +5,20 @@
 
 create extension if not exists pgcrypto;
 
--- Announcements were removed from the CMS in V8.4.
-drop table if exists public.announcements cascade;
+-- Site-wide announcements. Keep announcement content in Postgres; optional media would use Supabase Storage.
+create table if not exists public.announcements (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  message text not null,
+  priority text not null default 'normal' check (priority in ('normal','important','urgent')),
+  status text not null default 'draft' check (status in ('draft','published')),
+  publish_at timestamptz,
+  expires_at timestamptz,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint announcements_valid_window check (expires_at is null or publish_at is null or expires_at > publish_at)
+);
 
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
@@ -89,8 +101,27 @@ alter table public.posts enable row level security;
 alter table public.events enable row level security;
 alter table public.gallery enable row level security;
 alter table public.website_settings enable row level security;
+alter table public.announcements enable row level security;
 
 -- Public read access only to content intended for the public website.
+-- Public may read only currently active announcements.
+drop policy if exists "Public can read active announcements" on public.announcements;
+create policy "Public can read active announcements"
+on public.announcements for select
+to anon, authenticated
+using (
+  status = 'published'
+  and (publish_at is null or publish_at <= now())
+  and (expires_at is null or expires_at > now())
+);
+
+drop policy if exists "Admins manage announcements" on public.announcements;
+create policy "Admins manage announcements"
+on public.announcements for all
+to authenticated
+using (public.is_admin())
+with check (public.is_admin());
+
 drop policy if exists "Public can read published posts" on public.posts;
 create policy "Public can read published posts"
 on public.posts for select
@@ -195,6 +226,10 @@ for each row execute function public.set_updated_at();
 
 drop trigger if exists events_updated_at on public.events;
 create trigger events_updated_at before update on public.events
+for each row execute function public.set_updated_at();
+
+drop trigger if exists announcements_updated_at on public.announcements;
+create trigger announcements_updated_at before update on public.announcements
 for each row execute function public.set_updated_at();
 
 drop trigger if exists settings_updated_at on public.website_settings;
