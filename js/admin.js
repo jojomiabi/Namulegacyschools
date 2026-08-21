@@ -1,6 +1,18 @@
 const esc = NamuCMS.escapeHtml;
 const client = NamuCMS.client;
 
+// In-memory cache of the records currently rendered in each admin table, keyed by row id.
+// Populated by loadPosts/loadAnnouncements/loadEvents/loadGallery/loadEnquiries/chooseMedia,
+// and read by the delegated click handler below so view/edit/delete buttons don't need to
+// re-fetch or embed full records in data-* attributes.
+const __NamuAdminRecords = {
+  posts: new Map(),
+  announcements: new Map(),
+  events: new Map(),
+  gallery: new Map(),
+  enquiries: new Map()
+};
+
 function showNotice(text, type="notice"){
   const el=document.getElementById("notice");
   if(!el)return;
@@ -365,6 +377,35 @@ async function saveSettings(e){
   e.preventDefault();const record={school_name:schoolName.value.trim(),logo_url:logoUrl.value.trim(),phone:phone.value.trim(),email:email.value.trim(),address:address.value.trim(),facebook_url:facebook.value.trim(),instagram_url:instagram.value.trim(),youtube_url:youtube.value.trim(),principal_message:principal.value.trim()};
   const {error}=await client.from("website_settings").update(record).eq("id",1);if(error){showNotice(error.message,"error");return;}showNotice("Website settings saved.","success");
 }
+
+// Single delegated listener for every data-admin-action button (table View/Edit/Delete,
+// modal View->Edit/Delete, and the media picker). Buttons carry data-type + data-id; the
+// matching record is looked up from __NamuAdminRecords rather than re-fetched.
+const __viewHandlers = {posts:viewPost, announcements:viewAnnouncement, events:viewEvent, gallery:viewGallery, enquiries:viewEnquiry};
+const __editHandlers = {posts:editPost, announcements:editAnnouncement, events:editEvent};
+const __deleteHandlers = {posts:deletePost, announcements:deleteAnnouncement, events:deleteEvent, gallery:deleteGallery, enquiries:deleteEnquiry};
+
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-admin-action]");
+  if (!btn) return;
+  const action = btn.dataset.adminAction;
+  const type = btn.dataset.type;
+  const id = btn.dataset.id;
+
+  if (action === "select-media") {
+    const record = __NamuAdminRecords.gallery.get(id);
+    if (record) selectMedia(record, btn.dataset.target, btn.dataset.preview);
+    return;
+  }
+
+  const record = type ? __NamuAdminRecords[type]?.get(id) : null;
+
+  if (action === "view" && record) __viewHandlers[type]?.(record);
+  else if (action === "edit" && record) __editHandlers[type]?.(record);
+  else if (action === "modal-edit" && record) { closeModal(); __editHandlers[type]?.(record); }
+  else if (action === "delete") __deleteHandlers[type]?.(id);
+  else if (action === "modal-delete") { closeModal(); __deleteHandlers[type]?.(id); }
+});
 
 window.NamuAdmin={dashboard,postsPage,announcementsPage,eventsPage,galleryPage,settingsPage,enquiriesPage};
 

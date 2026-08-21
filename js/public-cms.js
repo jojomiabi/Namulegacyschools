@@ -21,7 +21,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   function showCmsDiagnostic(label, err) {
-    if (!new URLSearchParams(location.search).has("cmsdebug=1")) return;
+    if (new URLSearchParams(location.search).get("cmsdebug") !== "1") return;
     let box = document.getElementById("cms-debug");
     if (!box) {
       box = document.createElement("div");

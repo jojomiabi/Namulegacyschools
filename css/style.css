@@ -844,3 +844,46 @@ section { padding: 84px 0; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* ===========================================================
+   CMS-rendered content (public-cms.js): announcement banner
+   and event cards. Moved here from admin.css — the public
+   pages that render this markup (index.html, events.html)
+   never load admin.css, so these rules previously had no effect.
+   =========================================================== */
+.cms-announcement-banner {
+  margin: 0 0 28px;
+  background: linear-gradient(135deg, var(--navy-deep), #173c68);
+  color: #fff;
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: var(--shadow-soft);
+}
+.cms-announcement-banner .eyebrow {
+  font-size: .76rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  opacity: .78;
+}
+.cms-announcement-banner h2 { margin: 6px 0 5px; color: #fff; }
+.cms-announcement-banner p { margin: 0; color: #dbe8f8; }
+
+.cms-event-card { display: flex; gap: 16px; align-items: flex-start; }
+.cms-event-card .event-date {
+  min-width: 64px;
+  text-align: center;
+  background: var(--sky-dim);
+  border-radius: 10px;
+  padding: 9px 7px;
+}
+.cms-event-card .event-date strong { display: block; font-size: 1.25rem; color: var(--navy-deep); }
+.cms-event-card .event-date span { font-size: .72rem; text-transform: uppercase; color: var(--ink-soft); }
+
+@media (max-width: 640px) {
+  .cms-announcement-banner { flex-direction: column; align-items: flex-start; }
+}
