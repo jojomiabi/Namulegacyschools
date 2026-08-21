@@ -156,8 +156,8 @@ window.NamuCMS = (() => {
         if (!viewportWidth || !trackWidth) return;
         const distance = trackWidth + viewportWidth;
         const duration = Math.min(maxDuration, Math.max(minDuration, distance / pxPerSecond));
-        track.style.setProperty("--ticker-start", `${-trackWidth}px`);
-        track.style.setProperty("--ticker-end", `${viewportWidth}px`);
+        track.style.setProperty("--ticker-start", `${viewportWidth}px`);
+        track.style.setProperty("--ticker-end", `${-trackWidth}px`);
         track.style.setProperty("--ticker-duration", `${duration}s`);
       };
       apply();

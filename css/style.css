@@ -933,11 +933,11 @@ section { padding: 84px 0; }
   will-change: transform;
   animation: namu-ticker-scroll linear infinite;
   animation-duration: var(--ticker-duration, 16s);
-  transform: translateX(var(--ticker-start, -100%));
+  transform: translateX(var(--ticker-start, 100%));
 }
 @keyframes namu-ticker-scroll {
-  from { transform: translateX(var(--ticker-start, -100%)); }
-  to   { transform: translateX(var(--ticker-end, 100%)); }
+  from { transform: translateX(var(--ticker-start, 100%)); }
+  to   { transform: translateX(var(--ticker-end, -100%)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .namu-announcement__message { overflow: hidden; text-overflow: ellipsis; }
