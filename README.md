@@ -152,3 +152,7 @@ The `school-images` Storage bucket must be created in Supabase Storage as docume
 ## Deployment reliability
 
 The Supabase browser SDK is bundled into `js/vendor/supabase.js` during the Vercel build. The deployed website does not load the Supabase SDK from a third-party CDN at runtime. The build uses the official `@supabase/supabase-js` package (2.112.3).
+
+
+## v6 public CMS test fix
+Public content queries now surface Supabase errors in the browser console and, when `?cmsdebug=1` is added to a public URL, in a temporary diagnostic panel. Posts, announcements, events and gallery sections fail independently instead of silently disappearing.

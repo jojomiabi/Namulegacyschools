@@ -84,5 +84,13 @@
 <script src="js/cms-client.js"></script>
 <script src="js/public-cms.js"></script>
 
-</body>
+<script>
+document.addEventListener("DOMContentLoaded",()=>setTimeout(()=>{
+  document.querySelectorAll("[data-public-list]").forEach(el=>{
+    if(!el.children.length && !el.textContent.trim()){
+      el.innerHTML='<div class="public-content-fallback" style="padding:24px;text-align:center;color:#687386">No published content is available yet.</div>';
+    }
+  });
+},1800));
+</script></body>
 </html>
