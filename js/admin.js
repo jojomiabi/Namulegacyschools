@@ -2,12 +2,11 @@ const esc = NamuCMS.escapeHtml;
 const client = NamuCMS.client;
 
 // In-memory cache of the records currently rendered in each admin table, keyed by row id.
-// Populated by loadPosts/loadAnnouncements/loadEvents/loadGallery/loadEnquiries/chooseMedia,
+// Populated by loadPosts/loadEvents/loadGallery/loadEnquiries/chooseMedia,
 // and read by the delegated click handler below so view/edit/delete buttons don't need to
 // re-fetch or embed full records in data-* attributes.
 const __NamuAdminRecords = {
   posts: new Map(),
-  announcements: new Map(),
   events: new Map(),
   gallery: new Map(),
   enquiries: new Map()
@@ -105,7 +104,7 @@ async function uploadAndUseMedia(targetInputId,previewId,folder){
 }
 
 async function counts(){
-  const tables=["posts","announcements","events","gallery"];
+  const tables=["posts","events","gallery"];
   for(const t of tables){
     const {count}=await client.from(t).select("*",{count:"exact",head:true});
     const el=document.querySelector(`[data-count="${t}"]`); if(el) el.textContent=count??0;
@@ -212,42 +211,6 @@ async function deletePost(id){
   if(data?.featured_image) await NamuCMS.deleteStorageFileIfUnreferenced(data.featured_image);
   showNotice("Post and associated image deleted.","success");loadPosts();
 }
-
-async function announcementsPage(){
-  await requireAdmin();initNav();loadAnnouncements();
-  document.getElementById("announcementForm")?.addEventListener("submit",saveAnnouncement);
-  document.getElementById("cancelAnnouncement")?.addEventListener("click",resetAnnouncement);
-}
-async function loadAnnouncements(){
-  const {data,error}=await client.from("announcements").select("*").order("created_at",{ascending:false});
-  const body=document.getElementById("announcementRows"); if(error){showNotice(error.message,"error");return;}
-  __NamuAdminRecords.announcements.clear(); (data||[]).forEach(a=>__NamuAdminRecords.announcements.set(a.id,a));
-  body.innerHTML=(data||[]).map(a=>`<tr><td><strong>${esc(a.title)}</strong><br><small>${esc(a.message).slice(0,120)}</small></td>
-  <td><span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span></td><td>${fmt(a.expires_at)||"No expiry"}</td>
-  <td><button class="btn btn-outline btn-small" data-admin-action="view" data-type="announcements" data-id="${a.id}">View</button>
-  <button class="btn btn-outline btn-small" data-admin-action="edit" data-type="announcements" data-id="${a.id}">Edit</button>
-  <button class="btn btn-danger btn-small" data-admin-action="delete" data-type="announcements" data-id="${a.id}">Delete</button></td></tr>`).join("")||`<tr><td colspan="4" class="empty">No announcements yet.</td></tr>`;
-}
-
-function viewAnnouncement(a){
-  openModal("Announcement details",detailRows([
-    ["Title",esc(a.title)],["Status",`<span class="badge ${a.status==="published"?"pub":"draft"}">${esc(a.status)}</span>`],
-    ["Published",esc(fmt(a.published_at||""))],["Expires",esc(fmt(a.expires_at||""))]
-  ])+`<div class="modal-message">${esc(a.message||"")}</div>
-  <div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="announcements" data-id="${a.id}">Edit announcement</button></div>`);
-}
-
-function editAnnouncement(a){document.getElementById("announcementId").value=a.id;document.getElementById("aTitle").value=a.title||"";document.getElementById("messageText").value=a.message||"";document.getElementById("aStatus").value=a.status||"draft";document.getElementById("expiresAt").value=a.expires_at?new Date(a.expires_at).toISOString().slice(0,16):"";document.getElementById("buttonText").value=a.button_text||"";document.getElementById("buttonUrl").value=a.button_url||"";document.getElementById("announcementFormTitle").textContent="Edit announcement";scrollTo({top:0,behavior:"smooth"});}
-async function saveAnnouncement(e){
-  e.preventDefault();const id=document.getElementById("announcementId").value;const status=document.getElementById("aStatus").value;
-  const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("messageText").value.trim(),status,expires_at:document.getElementById("expiresAt").value?new Date(document.getElementById("expiresAt").value).toISOString():null,button_text:document.getElementById("buttonText")?.value.trim()||null,button_url:document.getElementById("buttonUrl")?.value.trim()||null};
-  if(status==="published" && !id) record.published_at=new Date().toISOString();
-  if(status==="published" && id) { const current=__NamuAdminRecords.announcements.get(id); if(!current?.published_at) record.published_at=new Date().toISOString(); }
-  const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
-  if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
-}
-function resetAnnouncement(){document.getElementById("announcementForm")?.reset();document.getElementById("announcementId").value="";document.getElementById("announcementFormTitle").textContent="New announcement";}
-async function deleteAnnouncement(id){if(!confirm("Delete this announcement?"))return;const {error}=await client.from("announcements").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Announcement deleted.","success");loadAnnouncements();}}
 
 async function eventsPage(){
   await requireAdmin();initNav();loadEvents();
@@ -381,9 +344,9 @@ async function saveSettings(e){
 // Single delegated listener for every data-admin-action button (table View/Edit/Delete,
 // modal View->Edit/Delete, and the media picker). Buttons carry data-type + data-id; the
 // matching record is looked up from __NamuAdminRecords rather than re-fetched.
-const __viewHandlers = {posts:viewPost, announcements:viewAnnouncement, events:viewEvent, gallery:viewGallery, enquiries:viewEnquiry};
-const __editHandlers = {posts:editPost, announcements:editAnnouncement, events:editEvent};
-const __deleteHandlers = {posts:deletePost, announcements:deleteAnnouncement, events:deleteEvent, gallery:deleteGallery, enquiries:deleteEnquiry};
+const __viewHandlers = {posts:viewPost, events:viewEvent, gallery:viewGallery, enquiries:viewEnquiry};
+const __editHandlers = {posts:editPost, events:editEvent};
+const __deleteHandlers = {posts:deletePost, events:deleteEvent, gallery:deleteGallery, enquiries:deleteEnquiry};
 
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-admin-action]");
@@ -407,16 +370,13 @@ document.addEventListener("click", (e) => {
   else if (action === "modal-delete") { closeModal(); __deleteHandlers[type]?.(id); }
 });
 
-window.NamuAdmin={dashboard,postsPage,announcementsPage,eventsPage,galleryPage,settingsPage,enquiriesPage};
+window.NamuAdmin={dashboard,postsPage,eventsPage,galleryPage,settingsPage,enquiriesPage};
 
 
 // Explicit global exports for CSP-safe delegated actions.
 window.viewPost = viewPost;
 window.editPost = editPost;
 window.deletePost = deletePost;
-window.viewAnnouncement = viewAnnouncement;
-window.editAnnouncement = editAnnouncement;
-window.deleteAnnouncement = deleteAnnouncement;
 window.viewEvent = viewEvent;
 window.editEvent = editEvent;
 window.deleteEvent = deleteEvent;

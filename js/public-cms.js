@@ -1,15 +1,6 @@
 // Namu Legacy public website CMS integration.
 document.addEventListener("DOMContentLoaded", async () => {
-  if (!window.NamuCMS || !NamuCMS.configured) {
-    if (new URLSearchParams(location.search).get("cmsdebug") === "1") {
-      const box = document.createElement("div");
-      box.id = "cms-debug";
-      box.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#3b0b0b;color:#fff;padding:12px 14px;border-radius:10px;font:13px/1.4 monospace";
-      box.textContent = "Namu CMS failed to initialize: " + (window.NamuCMS?.error || "unknown error");
-      document.body.appendChild(box);
-    }
-    return;
-  }
+  if (!window.NamuCMS || !NamuCMS.configured) return;
   const esc = NamuCMS.escapeHtml;
   const client = NamuCMS.client;
 
@@ -61,26 +52,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (news) news.innerHTML = posts.length ? posts.map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
   const homeNews = document.querySelector("[data-cms-home-news]");
   if (homeNews) homeNews.innerHTML = posts.length ? posts.slice(0,3).map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
-
-  const announcements = await safeQuery("Announcements", () => client.from("announcements")
-    .select("id,title,message,published_at,expires_at,status,button_text,button_url")
-    .eq("status","published").order("published_at",{ascending:false}).limit(10));
-  const now = Date.now();
-  const valid = announcements.filter(a => !a.expires_at || Number.isNaN(new Date(a.expires_at).getTime()) || new Date(a.expires_at).getTime() >= now);
-
-  const banner = document.querySelector("[data-cms-announcement-banner]");
-  if (banner) {
-    const a = valid[0];
-    banner.innerHTML = a ? `<div class="cms-announcement-banner">
-      <div><div class="eyebrow">📢 Important Announcement</div><h2>${esc(a.title)}</h2><p>${esc(a.message)}</p></div>
-      ${a.button_url ? `<a class="btn btn-primary" href="${esc(a.button_url)}">${esc(a.button_text || "Learn More")}</a>` : ""}
-    </div>` : "";
-  }
-
-  const announcementList = document.querySelector("[data-cms-announcements]");
-  if (announcementList) announcementList.innerHTML = valid.length
-    ? valid.map(a => `<div class="card" style="margin-bottom:14px"><div class="news-date">${esc(NamuCMS.formatDate(a.published_at))}</div><h3>${esc(a.title)}</h3><p>${esc(a.message)}</p></div>`).join("")
-    : `<div class="empty">No current announcements.</div>`;
 
   const events = await safeQuery("Events", () => client.from("events")
     .select("id,title,description,event_date,event_time,location,image_url,status")

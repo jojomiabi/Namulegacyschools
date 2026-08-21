@@ -846,33 +846,6 @@ section { padding: 84px 0; }
 }
 
 /* ===========================================================
-   CMS-rendered content (public-cms.js): announcement banner
-   and event cards. Moved here from admin.css — the public
-   pages that render this markup (index.html, events.html)
-   never load admin.css, so these rules previously had no effect.
-   =========================================================== */
-.cms-announcement-banner {
-  margin: 0 0 28px;
-  background: linear-gradient(135deg, var(--navy-deep), #173c68);
-  color: #fff;
-  border-radius: var(--radius-card);
-  padding: 22px 24px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  box-shadow: var(--shadow-soft);
-}
-.cms-announcement-banner .eyebrow {
-  font-size: .76rem;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  opacity: .78;
-}
-.cms-announcement-banner h2 { margin: 6px 0 5px; color: #fff; }
-.cms-announcement-banner p { margin: 0; color: #dbe8f8; }
-
 .cms-event-card {
   display: grid;
   grid-template-columns: 64px minmax(0, 1fr);
@@ -908,14 +881,6 @@ section { padding: 84px 0; }
 .cms-event-card .btn { max-width: 100%; box-sizing: border-box; }
 
 @media (max-width: 640px) {
-  .cms-announcement-banner { flex-direction: column; align-items: flex-start; }
   .cms-event-card { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; }
   .cms-event-card .event-date { width: 58px; }
 }
-
-/* v8.6 CMS stability: prevent long event content from escaping cards. */
-.cms-event-card { min-width: 0; overflow: hidden; }
-.cms-event-card > div { min-width: 0; max-width: 100%; }
-.cms-event-card h3, .cms-event-card p, .cms-event-card small,
-.cms-event-card a { max-width: 100%; overflow-wrap: anywhere; word-break: break-word; }
-.cms-event-card img { max-width: 100%; }

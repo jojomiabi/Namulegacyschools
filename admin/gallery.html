@@ -1,105 +1,31 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gallery | Namu Legacy Schools</title>
-<meta name="description" content="Photos from campus life at Namu Legacy Schools, Abuja.">
-<link rel="icon" href="images/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<a href="#main" class="skip-link">Skip to content</a>
-
-<header class="site-header">
-  <div class="container nav">
-    <a href="index.html" class="brand">
-      <img src="images/logo.png" alt="Namu Legacy Schools crest">
-      <span class="brand-text">Namu Legacy Schools<span>Work and Worship</span></span>
-    </a>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="admissions.html">Admissions</a></li>
-      <li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li>
-      <li><a href="gallery.html" aria-current="page">Gallery</a></li>
-      <li><a href="contact.html">Contact</a></li>
-    </ul>
-    <div class="nav-cta">
-      
-      <a href="admissions.html" class="btn btn-primary">Apply Now</a>
-    </div>
-    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">☰</button>
-  </div>
-</header>
-
-<main id="main">
-
-  <div class="page-header">
-    <div class="container">
-      <div class="crumbs"><a href="index.html">Home</a> / Gallery</div>
-      <span class="ribbon">Campus Life</span>
-      <h1>Gallery</h1>
-      <p>A look at life at Namu Legacy — classrooms, events, and everyday moments. <span class="needs-content" style="background:transparent;border-color:#c3cfe6;color:#c3cfe6;">replace placeholders with real photos</span></p>
-    </div>
-  </div>
-
-  <section>
-    <div class="container">
-      <div class="gallery-grid" data-cms-gallery><div class="empty">Loading gallery…</div></div>
-    </div>
-  </section>
-
+<link rel="stylesheet" href="../css/admin.css">
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+<link rel="icon" href="../favicon.ico">
+</head><body data-admin-page="gallery">
+<div class="admin-shell">
+<aside class="sidebar">
+  <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
+  <nav class="side-nav">
+    <a href="index.html">Dashboard</a><a href="posts.html">News & Posts</a><a href="events.html">Events</a><a href="gallery.html">Gallery</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a class="logout" href="#" data-logout>Sign out</a>
+  </nav>
+</aside>
+<div class="main">
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Gallery</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<main class="content"><div id="notice" class="notice" hidden></div>
+<div class="panel"><div class="panel-head"><h2>Upload gallery image</h2></div>
+<form id="galleryForm"><div class="form-grid">
+<div class="field"><label for="album">Album</label><input id="album" value="General" name="album"></div>
+<div class="field"><label for="galleryTitle">Title</label><input id="galleryTitle" name="galleryTitle"></div>
+<div class="field full"><label for="galleryDescription">Description</label><input id="galleryDescription" name="galleryDescription"></div>
+<div class="field full"><label for="galleryFile">Image *</label><input id="galleryFile" type="file" accept="image/*" required name="galleryFile"></div>
+</div><button class="btn btn-primary" type="submit">Upload image</button></form></div>
+<div class="panel"><div class="panel-head"><h2>Gallery images</h2></div><div class="table-wrap"><table><thead><tr><th>Preview</th><th>Album</th><th>Title</th><th>Actions</th></tr></thead><tbody id="galleryRows"></tbody></table></div></div>
 </main>
-
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand">
-          <img src="images/logo.png" alt="Namu Legacy Schools crest">
-          <strong style="color:#fff;font-family:var(--font-display);">Namu Legacy Schools</strong>
-        </div>
-        <p style="color:#8fa1c7;font-size:0.9rem;">Work and Worship — nurturing confident learners in Abuja, FCT.</p>
-      </div>
-      <div>
-        <h4>Explore</h4>
-        <ul>
-          <li><a href="about.html">About Us</a></li>
-          <li><a href="admissions.html">Admissions</a></li>
-          <li><a href="news.html">News</a></li><li><a href="events.html">Events</a></li>
-          <li><a href="gallery.html">Gallery</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4>Contact</h4>
-        <ul>
-          <li><a href="tel:+2348126263239">0812 626 3239</a></li>
-          <li><a href="mailto:info@namulegacyschools.com">info@namulegacyschools.com</a></li>
-          <li>No. 1, Yawori Street, Garki, Abuja, FCT</li>
-        </ul>
-      </div>
-      <div>
-        <h4>Follow</h4>
-        <ul>
-          <li><a href="https://web.facebook.com/namulegacyschools.abuja/" target="_blank" rel="noopener">Facebook</a></li>
-          <li><a href="#">Instagram</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>© <span data-year></span> Namu Legacy Schools. All rights reserved.</span>
-    </div>
-  </div>
-</footer>
-
-<script src="js/main.js"></script>
-<script src="js/vendor/supabase.js"></script>
-<script src="js/supabase-config.js"></script>
-<script src="js/cms-client.js"></script>
-<script src="js/public-cms.js"></script>
-
-</body>
-</html>
+</div></div>
+</body></html>

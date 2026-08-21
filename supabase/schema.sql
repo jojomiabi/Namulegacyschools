@@ -5,6 +5,9 @@
 
 create extension if not exists pgcrypto;
 
+-- Announcements were removed from the CMS in V8.4.
+drop table if exists public.announcements cascade;
+
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade,
   display_name text not null default 'Administrator',
@@ -26,21 +29,6 @@ create table if not exists public.posts (
   updated_at timestamptz not null default now()
 );
 
-create table if not exists public.announcements (
-  id uuid primary key default gen_random_uuid(),
-  title text not null,
-  message text not null,
-  published_at timestamptz,
-  expires_at timestamptz,
-  button_text text,
-  button_url text,
-  status text not null default 'draft' check (status in ('draft','published')),
-  created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
-);
-
-alter table public.announcements add column if not exists button_text text;
-alter table public.announcements add column if not exists button_url text;
 
 create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
@@ -98,7 +86,6 @@ $$;
 
 alter table public.admin_users enable row level security;
 alter table public.posts enable row level security;
-alter table public.announcements enable row level security;
 alter table public.events enable row level security;
 alter table public.gallery enable row level security;
 alter table public.website_settings enable row level security;
@@ -117,21 +104,6 @@ to authenticated
 using (public.is_admin())
 with check (public.is_admin());
 
-drop policy if exists "Public can read current announcements" on public.announcements;
-create policy "Public can read current announcements"
-on public.announcements for select
-to anon, authenticated
-using (
-  status = 'published'
-  and (expires_at is null or expires_at >= now())
-);
-
-drop policy if exists "Admins manage announcements" on public.announcements;
-create policy "Admins manage announcements"
-on public.announcements for all
-to authenticated
-using (public.is_admin())
-with check (public.is_admin());
 
 drop policy if exists "Public can read published events" on public.events;
 create policy "Public can read published events"
@@ -220,9 +192,6 @@ drop trigger if exists posts_updated_at on public.posts;
 create trigger posts_updated_at before update on public.posts
 for each row execute function public.set_updated_at();
 
-drop trigger if exists announcements_updated_at on public.announcements;
-create trigger announcements_updated_at before update on public.announcements
-for each row execute function public.set_updated_at();
 
 drop trigger if exists events_updated_at on public.events;
 create trigger events_updated_at before update on public.events
