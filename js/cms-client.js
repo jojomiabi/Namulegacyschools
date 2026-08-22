@@ -32,6 +32,25 @@ window.NamuCMS = (() => {
       }[ch]));
     },
 
+    // Puts a button into a disabled, spinner+label "busy" state while an async action runs,
+    // so the person gets immediate feedback and can't double-click a Save/Sign in button
+    // into firing twice. Call the returned function (in a `finally`) to restore it.
+    setButtonBusy(btn, busyText) {
+      if (!btn || btn.dataset.namuBusy === "1") return () => {};
+      const originalHtml = btn.innerHTML;
+      const originalDisabled = btn.disabled;
+      btn.dataset.namuBusy = "1";
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+      btn.innerHTML = `<span class="btn-spinner" aria-hidden="true"></span>${this.escapeHtml(busyText)}`;
+      return () => {
+        delete btn.dataset.namuBusy;
+        btn.disabled = originalDisabled;
+        btn.removeAttribute("aria-busy");
+        btn.innerHTML = originalHtml;
+      };
+    },
+
     formatDate(value) {
       if (!value) return "";
       return new Intl.DateTimeFormat("en-NG", {

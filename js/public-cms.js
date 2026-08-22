@@ -72,6 +72,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     document.querySelectorAll('[data-setting="logo_url"]').forEach(el=>{
       if(settings.logo_url) el.src=settings.logo_url;
     });
+    if(settings.logo_url){
+      const favicon=document.querySelector('link[rel="icon"]');
+      if(favicon) favicon.href=settings.logo_url;
+    }
     const hrefMap={facebook_url:"facebook_url",instagram_url:"instagram_url",tiktok_url:"tiktok_url",youtube_url:"youtube_url"};
     Object.entries(hrefMap).forEach(([setting])=>{
       document.querySelectorAll(`[data-setting-href="${setting}"]`).forEach(el=>{
@@ -79,9 +83,24 @@ document.addEventListener("DOMContentLoaded", async () => {
         if(url){el.href=url;el.hidden=false;} else {el.hidden=true;}
       });
     });
-    document.querySelectorAll('[data-setting-href="phone"]').forEach(el=>{if(settings.phone){el.href=`tel:${settings.phone.replace(/[^+\d]/g,"")}`;el.hidden=false;}else el.hidden=true;});
-    document.querySelectorAll('[data-setting-href="email"]').forEach(el=>{if(settings.email){el.href=`mailto:${settings.email}`;el.hidden=false;}else el.hidden=true;});
+    // Contact links: preserve the page's existing fallback text/visibility when a setting is empty.
+    // Only override the href when an admin has actually provided a value.
+    document.querySelectorAll('[data-setting-href="phone"]').forEach(el=>{
+      const value=String(settings?.phone||"").trim();
+      if(value) el.href=`tel:${value.replace(/[^+\d]/g,"")}`;
+    });
+    document.querySelectorAll('[data-setting-href="email"]').forEach(el=>{
+      const value=String(settings?.email||"").trim();
+      if(value) el.href=`mailto:${value}`;
+    });
     document.querySelectorAll('[data-setting-title]').forEach(el=>{const key=el.dataset.settingTitle;if(settings[key])document.title=el.dataset.settingTitlePrefix?`${settings[key]} | ${settings.school_name||""}`:settings[key];});
+    // Campus map (e.g. the Contact page iframe): rebuild the embed URL from whichever
+    // setting it points to (usually "address") so it stays in sync with Website Settings.
+    document.querySelectorAll('[data-setting-map]').forEach(el=>{
+      const key=el.dataset.settingMap;
+      const value=String(settings?.[key]||"").trim();
+      if(value) el.src=`https://www.google.com/maps?q=${encodeURIComponent(value)}&output=embed`;
+    });
   }
 
   const renderPost = p => `<article class="news-card">
@@ -134,6 +153,6 @@ document.addEventListener("DOMContentLoaded", async () => {
       : `<div class="empty">No gallery images published yet.</div>`;
   }
 
-  const settings = await safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).single(), null);
+  const settings = await safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).maybeSingle(), null);
   if (settings) applyWebsiteSettings(settings);
 });

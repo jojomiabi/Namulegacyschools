@@ -1,4 +1,16 @@
 document.addEventListener("DOMContentLoaded", async () => {
+  // Apply the uploaded website logo to admin-side branding (sidebar + login screen),
+  // which isn't covered by public-cms.js. Falls back to the bundled images/logo.png
+  // when no logo has been uploaded yet.
+  const brandTargets = document.querySelectorAll(".admin-brand img, .login-brand img, .login-logo img");
+  if (brandTargets.length && window.NamuCMS && NamuCMS.configured) {
+    NamuCMS.client.from("website_settings").select("logo_url").eq("id", 1).maybeSingle()
+      .then(({ data }) => {
+        if (data?.logo_url) brandTargets.forEach(el => { el.src = data.logo_url; });
+      })
+      .catch(() => {});
+  }
+
   const page = document.body.dataset.page;
 
   if (page === "post") {
@@ -37,12 +49,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!NamuCMS.configured) { show("CMS is not configured yet.",true); return; }
     NamuCMS.currentAdmin().then(admin => { if (admin) location.href="index.html"; });
     document.getElementById("loginForm").addEventListener("submit", async e => {
-      e.preventDefault(); show("Signing in...");
-      const {error} = await NamuCMS.client.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
-      if (error) { show(error.message,true); return; }
-      const admin = await NamuCMS.currentAdmin();
-      if (!admin) { await NamuCMS.client.auth.signOut(); show("This account is not authorised as a website administrator.",true); return; }
-      location.href="index.html";
+      e.preventDefault();
+      const restore = NamuCMS.setButtonBusy(e.submitter || e.target.querySelector('button[type="submit"]'), "Signing in…");
+      show("Signing in...");
+      try {
+        const {error} = await NamuCMS.client.auth.signInWithPassword({email:document.getElementById("email").value.trim(),password:document.getElementById("password").value});
+        if (error) { show(error.message,true); return; }
+        const admin = await NamuCMS.currentAdmin();
+        if (!admin) { await NamuCMS.client.auth.signOut(); show("This account is not authorised as a website administrator.",true); return; }
+        location.href="index.html";
+      } finally { restore(); }
     });
   }
 

@@ -22,6 +22,14 @@ function showNotice(text, type="notice"){
 function fmt(v){return NamuCMS.formatDate(v);}
 function slug(v){return NamuCMS.slugify(v);}
 
+// Finds the exact button that triggered a submit (works even when the button lives
+// outside the <form> and is linked via the form="..." attribute, as on Website Settings)
+// and puts it into a busy state. Pair with a try/finally so it's always restored.
+function busyButton(e, form, busyText){
+  const btn = e.submitter || form?.querySelector('button[type="submit"]');
+  return NamuCMS.setButtonBusy(btn, busyText);
+}
+
 async function requireAdmin(){
   if(!NamuCMS.configured){location.href="login.html";return null;}
   const admin=await NamuCMS.currentAdmin();
@@ -191,17 +199,20 @@ function editPost(p){
 }
 async function savePost(e){
   e.preventDefault();
-  const id=document.getElementById("postId").value;
-  const title=document.getElementById("title").value.trim();
-  const record={title,slug:document.getElementById("slug").value.trim()||slug(title),excerpt:document.getElementById("excerpt").value.trim(),
-    content:document.getElementById("content").value.trim(),category:document.getElementById("category").value.trim()||"News",
-    author:document.getElementById("author").value.trim(),status:document.getElementById("status").value,
-    featured_image:document.getElementById("imageUrl").value.trim()||null};
-  if(record.status==="published" && !id) record.published_at=new Date().toISOString();
-  if(record.status==="published" && id && !record.published_at) record.published_at=new Date().toISOString();
-  const res=id?await client.from("posts").update(record).eq("id",id):await client.from("posts").insert(record);
-  if(res.error){showNotice(res.error.message,"error");return;}
-  showNotice("Post saved.","success");resetPostForm();loadPosts();
+  const restore=busyButton(e,document.getElementById("postForm"),"Saving…");
+  try{
+    const id=document.getElementById("postId").value;
+    const title=document.getElementById("title").value.trim();
+    const record={title,slug:document.getElementById("slug").value.trim()||slug(title),excerpt:document.getElementById("excerpt").value.trim(),
+      content:document.getElementById("content").value.trim(),category:document.getElementById("category").value.trim()||"News",
+      author:document.getElementById("author").value.trim(),status:document.getElementById("status").value,
+      featured_image:document.getElementById("imageUrl").value.trim()||null};
+    if(record.status==="published" && !id) record.published_at=new Date().toISOString();
+    if(record.status==="published" && id && !record.published_at) record.published_at=new Date().toISOString();
+    const res=id?await client.from("posts").update(record).eq("id",id):await client.from("posts").insert(record);
+    if(res.error){showNotice(res.error.message,"error");return;}
+    showNotice("Post saved.","success");resetPostForm();loadPosts();
+  } finally { restore(); }
 }
 function resetPostForm(){document.getElementById("postForm")?.reset();document.getElementById("postImagePreview").innerHTML="";document.getElementById("postId").value="";document.getElementById("formTitle").textContent="New post";}
 async function deletePost(id){
@@ -237,10 +248,14 @@ function viewEvent(e){
 
 function editEvent(e){document.getElementById("eventId").value=e.id;document.getElementById("eTitle").value=e.title||"";document.getElementById("eDescription").value=e.description||"";document.getElementById("eventDate").value=e.event_date||"";document.getElementById("eventTime").value=e.event_time||"";document.getElementById("location").value=e.location||"";document.getElementById("eventImage").value=e.image_url||"";document.getElementById("eventImagePreview").innerHTML=e.image_url?`<img src="${esc(e.image_url)}" alt=""><span>Selected event image</span>`:"";document.getElementById("eStatus").value=e.status||"draft";document.getElementById("eventFormTitle").textContent="Edit event";scrollTo({top:0,behavior:"smooth"});}
 async function saveEvent(e){
-  e.preventDefault();const id=document.getElementById("eventId").value;const status=document.getElementById("eStatus").value;
-  const record={title:document.getElementById("eTitle").value.trim(),description:document.getElementById("eDescription").value.trim(),event_date:document.getElementById("eventDate").value,event_time:document.getElementById("eventTime").value.trim(),location:document.getElementById("location").value.trim(),image_url:document.getElementById("eventImage").value.trim()||null,status};
-  const res=id?await client.from("events").update(record).eq("id",id):await client.from("events").insert(record);
-  if(res.error){showNotice(res.error.message,"error");return;}showNotice("Event saved.","success");resetEvent();loadEvents();
+  e.preventDefault();
+  const restore=busyButton(e,document.getElementById("eventForm"),"Saving…");
+  try{
+    const id=document.getElementById("eventId").value;const status=document.getElementById("eStatus").value;
+    const record={title:document.getElementById("eTitle").value.trim(),description:document.getElementById("eDescription").value.trim(),event_date:document.getElementById("eventDate").value,event_time:document.getElementById("eventTime").value.trim(),location:document.getElementById("location").value.trim(),image_url:document.getElementById("eventImage").value.trim()||null,status};
+    const res=id?await client.from("events").update(record).eq("id",id):await client.from("events").insert(record);
+    if(res.error){showNotice(res.error.message,"error");return;}showNotice("Event saved.","success");resetEvent();loadEvents();
+  } finally { restore(); }
 }
 function resetEvent(){document.getElementById("eventForm")?.reset();document.getElementById("eventImagePreview").innerHTML="";document.getElementById("eventId").value="";document.getElementById("eventFormTitle").textContent="New event";}
 async function deleteEvent(id){if(!confirm("Delete this event?"))return;const {error}=await client.from("events").delete().eq("id",id);if(error)showNotice(error.message,"error");else{showNotice("Event deleted.","success");loadEvents();}}
@@ -257,7 +272,8 @@ async function loadGallery(){
 }
 async function saveGallery(e){
   e.preventDefault();const file=document.getElementById("galleryFile").files[0];if(!file){showNotice("Choose an image first.","error");return;}
-  try{showNotice("Uploading image...");const url=await NamuCMS.uploadImage(file,"gallery");const {error}=await client.from("gallery").insert({album:document.getElementById("album").value.trim()||"General",title:document.getElementById("galleryTitle").value.trim(),description:document.getElementById("galleryDescription").value.trim(),image_url:url});if(error)throw error;showNotice("Image uploaded.","success");document.getElementById("galleryForm").reset();loadGallery();}catch(err){showNotice(err.message||"Upload failed.","error");}
+  const restore=busyButton(e,document.getElementById("galleryForm"),"Uploading…");
+  try{showNotice("Uploading image...");const url=await NamuCMS.uploadImage(file,"gallery");const {error}=await client.from("gallery").insert({album:document.getElementById("album").value.trim()||"General",title:document.getElementById("galleryTitle").value.trim(),description:document.getElementById("galleryDescription").value.trim(),image_url:url});if(error)throw error;showNotice("Image uploaded.","success");document.getElementById("galleryForm").reset();loadGallery();}catch(err){showNotice(err.message||"Upload failed.","error");} finally { restore(); }
 }
 
 function viewGallery(g){
@@ -369,9 +385,12 @@ async function saveAnnouncement(e){
   const record={title:document.getElementById("aTitle").value.trim(),message:document.getElementById("aMessage").value.trim(),priority:document.getElementById("aPriority").value,status:document.getElementById("aStatus").value,publish_at:document.getElementById("aPublishAt").value?new Date(document.getElementById("aPublishAt").value).toISOString():null,expires_at:document.getElementById("aExpiresAt").value?new Date(document.getElementById("aExpiresAt").value).toISOString():null};
   if(!record.title||!record.message){showNotice("Title and message are required.","error");return;}
   if(record.expires_at && record.publish_at && new Date(record.expires_at)<=new Date(record.publish_at)){showNotice("Expiry must be after publish time.","error");return;}
-  if(!id){ const {data:{user}}=await client.auth.getUser(); if(user) record.created_by=user.id; }
-  const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
-  if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
+  const restore=busyButton(e,document.getElementById("announcementForm"),"Saving…");
+  try{
+    if(!id){ const {data:{user}}=await client.auth.getUser(); if(user) record.created_by=user.id; }
+    const res=id?await client.from("announcements").update(record).eq("id",id):await client.from("announcements").insert(record);
+    if(res.error){showNotice(res.error.message,"error");return;}showNotice("Announcement saved.","success");resetAnnouncement();loadAnnouncements();
+  } finally { restore(); }
 }
 function resetAnnouncement(){document.getElementById("announcementForm")?.reset();document.getElementById("announcementId").value="";document.getElementById("announcementFormTitle").textContent="New announcement";document.getElementById("aPriority").value="normal";document.getElementById("aStatus").value="draft";updateAnnouncementPreview();}
 function viewAnnouncement(a){openModal("Announcement details",detailRows([["Title",esc(a.title)], ["Message",esc(a.message).replace(/\n/g,"<br>")],["Priority",esc(a.priority||"normal")],["Status",esc(announcementStatus(a))],["Publish",esc(fmt(a.publish_at||a.created_at))],["Expires",a.expires_at?esc(fmt(a.expires_at)):"Never"]])+`<div class="modal-actions"><button class="btn btn-primary" data-admin-action="modal-edit" data-type="announcements" data-id="${a.id}">Edit announcement</button></div>`);}
@@ -385,7 +404,7 @@ async function settingsPage(){
   document.getElementById("uploadLogo")?.addEventListener("click",uploadWebsiteLogo);
 }
 async function loadSettings(){
-  const {data,error}=await client.from("website_settings").select("*").eq("id",1).single();
+  const {data,error}=await client.from("website_settings").select("*").eq("id",1).maybeSingle();
   if(error){showNotice(error.message,"error");return;}
   const map={schoolName:"school_name",tagline:"tagline",logoUrl:"logo_url",phone:"phone",email:"email",address:"address",facebook:"facebook_url",instagram:"instagram_url",tiktok:"tiktok_url",youtube:"youtube_url"};
   Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=data?.[key]||"";});
@@ -413,15 +432,18 @@ async function uploadWebsiteLogo(){
 }
 async function saveSettings(e){
   e.preventDefault();
-  const value=id=>document.getElementById(id)?.value.trim()||"";
-  const record={
-    school_name:value("schoolName"),logo_url:value("logoUrl"),tagline:value("tagline"),
-    phone:value("phone"),email:value("email"),address:value("address"),
-    facebook_url:value("facebook"),instagram_url:value("instagram"),tiktok_url:value("tiktok"),youtube_url:value("youtube")
-  };
-  const {error}=await client.from("website_settings").update(record).eq("id",1);
-  if(error){showNotice(error.message,"error");return;}
-  showNotice("Website settings saved.","success");
+  const restore=busyButton(e,document.getElementById("settingsForm"),"Saving…");
+  try{
+    const value=id=>document.getElementById(id)?.value.trim()||"";
+    const record={
+      school_name:value("schoolName"),logo_url:value("logoUrl"),tagline:value("tagline"),
+      phone:value("phone"),email:value("email"),address:value("address"),
+      facebook_url:value("facebook"),instagram_url:value("instagram"),tiktok_url:value("tiktok"),youtube_url:value("youtube")
+    };
+    const {error}=await client.from("website_settings").update(record).eq("id",1);
+    if(error){showNotice(error.message,"error");return;}
+    showNotice("Website settings saved.","success");
+  } finally { restore(); }
 }
 
 // Single delegated listener for every data-admin-action button (table View/Edit/Delete,
