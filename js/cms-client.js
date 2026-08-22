@@ -104,12 +104,12 @@ window.NamuCMS = (() => {
       if (file.size > 8 * 1024 * 1024) throw new Error("Image must be 8MB or smaller.");
 
       // Keep website storage under control by resizing large photos in-browser.
-      const processed = await this.prepareImage(file);
-      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-").replace(/\.[^.]+$/, "") + ".jpg";
+      const { blob, contentType, extension } = await this.prepareImage(file);
+      const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-").replace(/\.[^.]+$/, "") + "." + extension;
       const path = `${folder}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
-      const { error } = await client.storage.from("school-images").upload(path, processed, {
+      const { error } = await client.storage.from("school-images").upload(path, blob, {
         cacheControl: "31536000",
-        contentType: "image/jpeg",
+        contentType,
         upsert: false
       });
       if (error) throw error;
@@ -128,7 +128,17 @@ window.NamuCMS = (() => {
       const ctx = canvas.getContext("2d");
       ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
       bitmap.close();
-      return await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.82));
+
+      // PNG/WEBP/GIF can carry transparency (e.g. logos). JPEG has no alpha
+      // channel, so exporting those as JPEG makes the browser fill any
+      // transparent area with black. Keep transparent-capable formats as PNG
+      // and only convert genuine photos (JPEG sources) to JPEG for size.
+      const keepsTransparency = ["image/png", "image/webp", "image/gif"].includes(file.type);
+      const outType = keepsTransparency ? "image/png" : "image/jpeg";
+      const extension = keepsTransparency ? "png" : "jpg";
+      const quality = keepsTransparency ? undefined : 0.82;
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, outType, quality));
+      return { blob, contentType: outType, extension };
     },
 
     async deleteStorageFileIfUnreferenced(url) {

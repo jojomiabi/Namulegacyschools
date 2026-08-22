@@ -35,6 +35,63 @@ document.addEventListener("DOMContentLoaded", async () => {
     box.appendChild(row);
   }
 
+
+  function setMeta(nameOrProperty, content, property=false){
+    if(content==null || content==='') return;
+    const attr=property?'property':'name';
+    let el=document.querySelector(`meta[${attr}="${nameOrProperty}"]`);
+    if(!el){ el=document.createElement('meta'); el.setAttribute(attr,nameOrProperty); document.head.appendChild(el); }
+    el.setAttribute('content',content);
+  }
+
+  function setCanonical(url){
+    if(!url) return;
+    let el=document.querySelector('link[rel="canonical"]');
+    if(!el){ el=document.createElement('link'); el.rel='canonical'; document.head.appendChild(el); }
+    el.href=url;
+  }
+
+  function updateSeoFromSettings(settings){
+    const school=String(settings?.school_name||'Namu Legacy Schools').trim();
+    const tagline=String(settings?.tagline||'Work and Worship').trim();
+    const page=document.body.dataset.page || ({'/':'home','/index.html':'home','/about.html':'about','/admissions.html':'admissions','/contact.html':'contact','/events.html':'events','/gallery.html':'gallery','/news.html':'news'}[location.pathname] || '');
+    if(page==='post' || page==='event' || !page) return;
+    const titles={
+      '':'%SCHOOL% — %TAGLINE% | Abuja',
+      'home':'%SCHOOL% — %TAGLINE% | Abuja',
+      'about':'About %SCHOOL% | Abuja',
+      'admissions':'Admissions | %SCHOOL% Abuja',
+      'contact':'Contact %SCHOOL% | Abuja',
+      'events':'School Events | %SCHOOL% Abuja',
+      'gallery':'School Gallery | %SCHOOL% Abuja',
+      'news':'School News | %SCHOOL% Abuja'
+    };
+    const template=titles[page]||titles[''];
+    document.title=template.replace(/%SCHOOL%/g,school).replace(/%TAGLINE%/g,tagline);
+    const desc=document.querySelector('meta[name="description"]')?.content||`${school} in Abuja — school news, events, admissions and campus information.`;
+    const finalDesc=desc.replace(/Namu Legacy Schools/g,school);
+    setMeta('description',finalDesc);
+    setMeta('og:title',document.title,true);
+    setMeta('og:description',finalDesc,true);
+    setMeta('og:site_name',school,true);
+    const canonical=new URL(location.pathname === '/index.html' ? '/' : location.pathname,location.origin).href;
+    setCanonical(canonical);
+    setMeta('og:url',canonical,true);
+    setMeta('twitter:title',document.title);
+    setMeta('twitter:description',finalDesc);
+    const schema=document.getElementById('namu-site-schema');
+    if(schema){
+      try{
+        const data=JSON.parse(schema.textContent);
+        const org=data?.['@graph']?.find(x=>x['@type']==='EducationalOrganization');
+        const site=data?.['@graph']?.find(x=>x['@type']==='WebSite');
+        if(org){ org.name=school; org.url=new URL('/',location.origin).href; if(settings.logo_url) org.logo=settings.logo_url; org.description=finalDesc; org.sameAs=[settings.facebook_url,settings.instagram_url,settings.tiktok_url,settings.youtube_url].filter(Boolean); }
+        if(site){ site.name=school; site.url=new URL('/',location.origin).href; }
+        schema.textContent=JSON.stringify(data);
+      }catch{}
+    }
+  }
+
   async function loadAnnouncementBanner(){
     const items = await safeQuery("Announcements", () => client.from("announcements")
       .select("id,title,message,priority,publish_at,expires_at")
@@ -58,7 +115,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     NamuCMS.initAnnouncementTicker(banner);
   }
 
-  await loadAnnouncementBanner();
+  const announcementPromise = loadAnnouncementBanner();
+  const settingsPromise = safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).maybeSingle(), null);
+  window.NamuWebsiteSettingsPromise = settingsPromise;
+  await announcementPromise;
 
   function applyWebsiteSettings(settings){
     const textMap={school_name:"school_name",tagline:"tagline",phone:"phone",email:"email",address:"address"};
@@ -104,7 +164,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const renderPost = p => `<article class="news-card">
-    <div class="news-thumb">${p.featured_image ? `<img src="${esc(p.featured_image)}" alt="${esc(p.title)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">` : "Namu Legacy"}</div>
+    <div class="news-thumb">${p.featured_image ? `<img src="${esc(p.featured_image)}" alt="${esc(p.title)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">` : "Namu Legacy"}</div>
     <div class="news-body">
       <div class="news-date">${esc(NamuCMS.formatDate(p.published_at))} · ${esc(p.category || "News")}</div>
       <h3>${esc(p.title)}</h3>
@@ -113,46 +173,47 @@ document.addEventListener("DOMContentLoaded", async () => {
     </div>
   </article>`;
 
-  const posts = await safeQuery("Posts", () => client.from("posts")
-    .select("id,title,slug,excerpt,content,featured_image,category,author,published_at")
-    .eq("status","published").order("published_at",{ascending:false}));
-
   const news = document.querySelector("[data-cms-news]");
-  if (news) news.innerHTML = posts.length ? posts.map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
   const homeNews = document.querySelector("[data-cms-home-news]");
-  if (homeNews) homeNews.innerHTML = posts.length ? posts.slice(0,3).map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
-
-  const events = await safeQuery("Events", () => client.from("events")
-    .select("id,title,description,event_date,event_time,location,image_url,status")
-    .eq("status","published").order("event_date",{ascending:true}));
-  const upcoming = events.filter(e => e.event_date && new Date(`${e.event_date}T23:59:59`).getTime() >= now);
-
-  const eventCard = e => {
-    const d = new Date(`${e.event_date}T12:00:00`);
-    return `<article class="card cms-event-card">
-      ${e.image_url ? `<img src="${esc(e.image_url)}" alt="${esc(e.title)}" loading="lazy">` : ""}
-      <div class="event-date"><strong>${d.getDate()}</strong><span>${d.toLocaleString("en-NG",{month:"short"})}</span></div>
-      <div><h3>${esc(e.title)}</h3><p style="margin:.35rem 0">${esc(e.description || "").slice(0,130)}</p>
-      <small>${esc(e.event_time || "")}${e.location ? ` · ${esc(e.location)}` : ""}</small><br>
-      <a href="event.html?id=${encodeURIComponent(e.id)}" class="btn btn-outline" style="margin-top:10px;padding:7px 15px;font-size:.82rem">View Event</a></div>
-    </article>`;
-  };
+  if (news || homeNews) {
+    const posts = await safeQuery("Posts", () => client.from("posts")
+      .select("id,title,slug,excerpt,content,featured_image,category,author,published_at")
+      .eq("status","published").order("published_at",{ascending:false}));
+    if (news) news.innerHTML = posts.length ? posts.map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
+    if (homeNews) homeNews.innerHTML = posts.length ? posts.slice(0,3).map(renderPost).join("") : `<div class="empty">No published news yet.</div>`;
+  }
 
   const homeEvents = document.querySelector("[data-cms-home-events]");
-  if (homeEvents) homeEvents.innerHTML = upcoming.length ? upcoming.slice(0,3).map(eventCard).join("") : `<div class="empty">No upcoming events.</div>`;
   const eventList = document.querySelector("[data-cms-events]");
-  if (eventList) eventList.innerHTML = upcoming.length ? upcoming.map(eventCard).join("") : `<div class="empty">No upcoming events.</div>`;
+  if (homeEvents || eventList) {
+    const events = await safeQuery("Events", () => client.from("events")
+      .select("id,title,description,event_date,event_time,location,image_url,status")
+      .eq("status","published").order("event_date",{ascending:true}));
+    const upcoming = events.filter(e => e.event_date && new Date(`${e.event_date}T23:59:59`).getTime() >= now);
+    const eventCard = e => {
+      const d = new Date(`${e.event_date}T12:00:00`);
+      return `<article class="card cms-event-card">
+        ${e.image_url ? `<img src="${esc(e.image_url)}" alt="${esc(e.title)}" loading="lazy" decoding="async">` : ""}
+        <div class="event-date"><strong>${d.getDate()}</strong><span>${d.toLocaleString("en-NG",{month:"short"})}</span></div>
+        <div><h3>${esc(e.title)}</h3><p style="margin:.35rem 0">${esc(e.description || "").slice(0,130)}</p>
+        <small>${esc(e.event_time || "")}${e.location ? ` · ${esc(e.location)}` : ""}</small><br>
+        <a href="event.html?id=${encodeURIComponent(e.id)}" class="btn btn-outline" style="margin-top:10px;padding:7px 15px;font-size:.82rem">View Event</a></div>
+      </article>`;
+    };
+    if (homeEvents) homeEvents.innerHTML = upcoming.length ? upcoming.slice(0,3).map(eventCard).join("") : `<div class="empty">No upcoming events.</div>`;
+    if (eventList) eventList.innerHTML = upcoming.length ? upcoming.map(eventCard).join("") : `<div class="empty">No upcoming events.</div>`;
+  }
 
   const gallery = document.querySelector("[data-cms-gallery]");
   if (gallery) {
     const items = await safeQuery("Gallery", () => client.from("gallery")
       .select("id,album,title,image_url,description,created_at").order("created_at",{ascending:false}));
     gallery.innerHTML = items.length ? items.map(g => `<figure>
-      <img src="${esc(g.image_url)}" alt="${esc(g.title || g.album)}" loading="lazy" style="width:100%;height:100%;object-fit:cover">
+      <img src="${esc(g.image_url)}" alt="${esc(g.title || g.album)}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">
       <figcaption>${esc(g.title || g.album)}</figcaption></figure>`).join("")
       : `<div class="empty">No gallery images published yet.</div>`;
   }
 
-  const settings = await safeQuery("Website Settings", () => client.from("website_settings").select("*").eq("id",1).maybeSingle(), null);
-  if (settings) applyWebsiteSettings(settings);
+  const settings = await settingsPromise;
+  if (settings) { applyWebsiteSettings(settings); updateSeoFromSettings(settings); }
 });

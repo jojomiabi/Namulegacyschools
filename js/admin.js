@@ -202,13 +202,15 @@ async function savePost(e){
   const restore=busyButton(e,document.getElementById("postForm"),"Saving…");
   try{
     const id=document.getElementById("postId").value;
+    const existing=id?__NamuAdminRecords.posts.get(id):null;
     const title=document.getElementById("title").value.trim();
     const record={title,slug:document.getElementById("slug").value.trim()||slug(title),excerpt:document.getElementById("excerpt").value.trim(),
       content:document.getElementById("content").value.trim(),category:document.getElementById("category").value.trim()||"News",
       author:document.getElementById("author").value.trim(),status:document.getElementById("status").value,
       featured_image:document.getElementById("imageUrl").value.trim()||null};
-    if(record.status==="published" && !id) record.published_at=new Date().toISOString();
-    if(record.status==="published" && id && !record.published_at) record.published_at=new Date().toISOString();
+    // Keep the original publish date on every edit; only stamp a fresh one the
+    // first time a post becomes published (new post, or a draft going live).
+    if(record.status==="published") record.published_at=existing?.published_at||new Date().toISOString();
     const res=id?await client.from("posts").update(record).eq("id",id):await client.from("posts").insert(record);
     if(res.error){showNotice(res.error.message,"error");return;}
     showNotice("Post saved.","success");resetPostForm();loadPosts();
@@ -402,18 +404,37 @@ async function settingsPage(){
   await loadSettings();
   document.getElementById("settingsForm")?.addEventListener("submit",saveSettings);
   document.getElementById("uploadLogo")?.addEventListener("click",uploadWebsiteLogo);
+  document.getElementById("removeLogo")?.addEventListener("click",removeWebsiteLogo);
 }
+// The logo url that is actually saved in the database right now (as of the last
+// load or successful save). Used so we only delete a Storage file once the new
+// state is safely persisted — never on click, which could orphan a live reference
+// if the admin removes/replaces the logo and then navigates away without saving.
+let __savedLogoUrl="";
 async function loadSettings(){
   const {data,error}=await client.from("website_settings").select("*").eq("id",1).maybeSingle();
   if(error){showNotice(error.message,"error");return;}
   const map={schoolName:"school_name",tagline:"tagline",logoUrl:"logo_url",phone:"phone",email:"email",address:"address",facebook:"facebook_url",instagram:"instagram_url",tiktok:"tiktok_url",youtube:"youtube_url"};
   Object.entries(map).forEach(([id,key])=>{const el=document.getElementById(id);if(el)el.value=data?.[key]||"";});
+  __savedLogoUrl=data?.logo_url||"";
   renderWebsiteLogo(data?.logo_url);
 }
 function renderWebsiteLogo(url){
   const preview=document.getElementById("logoPreview");
   if(!preview)return;
   preview.innerHTML=url?`<img src="${esc(url)}" alt="School logo preview">`:`<span>No logo selected</span>`;
+  const removeBtn=document.getElementById("removeLogo");
+  if(removeBtn)removeBtn.hidden=!url;
+}
+function removeWebsiteLogo(){
+  const url=document.getElementById("logoUrl")?.value;
+  if(!url)return;
+  if(!confirm("Remove the current logo? It will be deleted from the media library once you save Identity."))return;
+  // Only clear the field here — the file itself is deleted from Storage in
+  // saveSettings(), after the database row no longer points to it.
+  document.getElementById("logoUrl").value="";
+  renderWebsiteLogo("");
+  showNotice("Logo removed. Save Identity to apply it.","success");
 }
 async function uploadWebsiteLogo(){
   const chooser=document.createElement("input");
@@ -442,6 +463,11 @@ async function saveSettings(e){
     };
     const {error}=await client.from("website_settings").update(record).eq("id",1);
     if(error){showNotice(error.message,"error");return;}
+    // The database now reflects the new (or cleared) logo. If it replaced or
+    // removed a previous file, that old file is no longer referenced anywhere
+    // (logo isn't used by posts/events/gallery), so it's safe to delete now.
+    if(__savedLogoUrl && __savedLogoUrl!==record.logo_url) await NamuCMS.deleteStorageFileFromUrl(__savedLogoUrl);
+    __savedLogoUrl=record.logo_url;
     showNotice("Website settings saved.","success");
   } finally { restore(); }
 }
