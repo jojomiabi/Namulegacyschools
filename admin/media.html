@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Media Library | Namu Legacy Schools</title>
+<link rel="stylesheet" href="../css/admin.css">
+<script src="../js/vendor/supabase.js"></script>
+<script src="../js/supabase-config.js"></script><script src="../js/cms-client.js"></script><script src="../js/admin.js"></script><script src="../js/page-init.js"></script>
+<link rel="icon" href="../favicon.ico">
+</head><body data-admin-page="media">
+<div class="admin-shell">
+<aside class="sidebar">
+  <div class="admin-brand"><img src="../images/logo.png" alt=""><div><strong>Namu Legacy</strong><small>Website Admin</small></div></div>
+  <nav class="side-nav">
+    <a href="index.html">Dashboard</a><a href="posts.html">News &amp; Posts</a><a href="events.html">Events</a><a href="announcements.html">Announcements</a><a href="gallery.html">Gallery</a><a href="media.html">Media Library</a><a href="enquiries.html">Enquiries</a><a href="settings.html">Website Settings</a>
+    <a class="logout" href="#" data-logout>Sign out</a>
+  </nav>
+</aside>
+<div class="main">
+<header class="topbar"><div style="display:flex;align-items:center"><button class="mobile-toggle" aria-label="Menu">☰</button><h1>Media Library</h1></div><div class="user">Signed in as <strong data-admin-name>Administrator</strong></div></header>
+<main class="content"><div id="notice" class="notice" hidden></div>
+<section class="panel">
+  <div class="panel-head"><div><h2>Media Library</h2><p class="settings-help">Manage images stored in the existing school-images Storage bucket. Images are checked against your CMS content before deletion.</p></div><div class="media-actions"><button class="btn btn-outline" type="button" id="refreshMedia">Refresh</button><button class="btn btn-primary" type="button" id="uploadMedia">Upload Media</button></div></div>
+  <div class="media-summary" id="mediaSummary">
+    <div class="media-stat"><strong id="mediaTotal">—</strong><span>Total files</span></div>
+    <div class="media-stat"><strong id="mediaUsed">—</strong><span>Used files</span></div>
+    <div class="media-stat"><strong id="mediaUnused">—</strong><span>Unused files</span></div>
+    <div class="media-stat"><strong id="mediaBytes">—</strong><span>Storage used</span></div>
+  </div>
+</section>
+<section class="panel">
+  <div class="media-toolbar">
+    <div class="field"><label for="mediaSearch">Search media</label><input id="mediaSearch" type="search" placeholder="Search by filename or folder…"></div>
+    <div class="media-filters" aria-label="Media filters">
+      <button class="media-filter active" type="button" data-media-filter="all">All</button>
+      <button class="media-filter" type="button" data-media-filter="used">Used</button>
+      <button class="media-filter" type="button" data-media-filter="unused">Unused</button>
+      <button class="media-filter" type="button" data-media-filter="branding">Branding</button>
+      <button class="media-filter" type="button" data-media-filter="gallery">Gallery</button>
+      <button class="media-filter" type="button" data-media-filter="posts">News</button>
+      <button class="media-filter" type="button" data-media-filter="events">Events</button>
+    </div>
+  </div>
+  <div class="media-danger-note" style="margin-top:16px">Only files that are not currently referenced by the CMS can be bulk-deleted. Files in use are protected from deletion.</div>
+</section>
+<section class="panel">
+  <div class="panel-head"><h2 id="mediaResultTitle">All media</h2><div class="media-actions"><button class="btn btn-outline btn-small" type="button" id="selectAllMedia">Select visible unused</button><button class="btn btn-danger btn-small" type="button" id="deleteSelectedMedia" disabled>Delete selected</button></div></div>
+  <div id="mediaGrid" class="media-grid"><div class="media-empty">Loading media…</div></div>
+</section>
+</main>
+</div></div>
+</body></html>

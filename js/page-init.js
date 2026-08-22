@@ -47,7 +47,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   if (window.NamuAdmin) {
-    const map = {index:"dashboard",posts:"postsPage",events:"eventsPage",announcements:"announcementsPage",gallery:"galleryPage",enquiries:"enquiriesPage",settings:"settingsPage"};
+    const map = {index:"dashboard",posts:"postsPage",events:"eventsPage",announcements:"announcementsPage",gallery:"galleryPage",enquiries:"enquiriesPage",settings:"settingsPage",media:"mediaPage"};
     const method = map[document.body.dataset.adminPage];
     if (method && typeof NamuAdmin[method] === "function") NamuAdmin[method]();
   }

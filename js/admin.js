@@ -453,7 +453,7 @@ document.addEventListener("click", (e) => {
   else if (action === "modal-delete") { closeModal(); __deleteHandlers[type]?.(id); }
 });
 
-window.NamuAdmin={dashboard,postsPage,eventsPage,announcementsPage,galleryPage,settingsPage,enquiriesPage};
+window.NamuAdmin={dashboard,postsPage,eventsPage,announcementsPage,galleryPage,settingsPage,enquiriesPage,mediaPage};
 
 
 // Explicit global exports for CSP-safe delegated actions.
@@ -471,3 +471,198 @@ window.deleteGallery = deleteGallery;
 window.viewEnquiry = viewEnquiry;
 window.deleteEnquiry = deleteEnquiry;
 window.selectMedia = selectMedia;
+
+// ---------------- Media Library ----------------
+let __mediaItems = [];
+let __mediaFilter = "all";
+let __mediaSelected = new Set();
+
+function mediaNormalizeUrl(url){
+  if(!url)return "";
+  try{return String(url).split("?")[0].replace(/\\/g,"/");}catch(_){return String(url);}
+}
+
+async function listAllSchoolImages(){
+  const bucket = client.storage.from("school-images");
+  const output = [];
+  async function walk(prefix=""){
+    let offset=0;
+    while(true){
+      const {data,error}=await bucket.list(prefix,{limit:1000,offset,sortBy:{column:"name",order:"asc"}});
+      if(error)throw error;
+      if(!data?.length)break;
+      for(const item of data){
+        const path = prefix ? `${prefix}/${item.name}` : item.name;
+        if(item.id){
+          const {data:urlData}=bucket.getPublicUrl(path);
+          output.push({
+            name:item.name,
+            path,
+            url:urlData?.publicUrl||"",
+            metadata:item.metadata||{},
+            created_at:item.created_at||null,
+            updated_at:item.updated_at||null,
+            last_accessed_at:item.last_accessed_at||null,
+            folder:prefix.split("/")[0]||"general"
+          });
+        }else{
+          await walk(path);
+        }
+      }
+      if(data.length<1000)break;
+      offset+=1000;
+    }
+  }
+  await walk("");
+  return output;
+}
+
+async function getMediaReferences(){
+  const refs = new Map();
+  const add = (url,label)=>{
+    const key=mediaNormalizeUrl(url);
+    if(!key)return;
+    if(!refs.has(key))refs.set(key,[]);
+    refs.get(key).push(label);
+  };
+  const [settings,posts,events,gallery]=await Promise.all([
+    client.from("website_settings").select("logo_url").eq("id",1).maybeSingle(),
+    client.from("posts").select("id,title,featured_image"),
+    client.from("events").select("id,title,image_url"),
+    client.from("gallery").select("id,title,album,image_url")
+  ]);
+  if(!settings.error) add(settings.data?.logo_url,"Website Settings → School Logo");
+  if(!posts.error)(posts.data||[]).forEach(p=>add(p.featured_image,`News → ${p.title||"Untitled"}`));
+  if(!events.error)(events.data||[]).forEach(e=>add(e.image_url,`Event → ${e.title||"Untitled"}`));
+  if(!gallery.error)(gallery.data||[]).forEach(g=>add(g.image_url,`Gallery → ${g.title||g.album||"Untitled"}`));
+  return refs;
+}
+
+async function loadMediaLibrary(){
+  const grid=document.getElementById("mediaGrid");
+  if(!grid)return;
+  grid.innerHTML=`<div class="media-empty">Loading media…</div>`;
+  __mediaSelected.clear(); updateMediaSelectionUI();
+  try{
+    const [files,refs]=await Promise.all([listAllSchoolImages(),getMediaReferences()]);
+    __mediaItems=files.map(f=>({...f,used:refs.has(mediaNormalizeUrl(f.url)),references:refs.get(mediaNormalizeUrl(f.url))||[]}));
+    renderMediaLibrary();
+  }catch(error){
+    grid.innerHTML=`<div class="media-empty">Could not load media: ${esc(error?.message||"Unknown error")}</div>`;
+    showNotice(error?.message||"Could not load media.","error");
+  }
+}
+
+function mediaMatches(item){
+  const search=(document.getElementById("mediaSearch")?.value||"").trim().toLowerCase();
+  if(search && !`${item.name} ${item.path}`.toLowerCase().includes(search))return false;
+  if(__mediaFilter==="used" && !item.used)return false;
+  if(__mediaFilter==="unused" && item.used)return false;
+  if(["branding","gallery","posts","events"].includes(__mediaFilter) && item.folder!==__mediaFilter)return false;
+  return true;
+}
+
+function renderMediaLibrary(){
+  const grid=document.getElementById("mediaGrid"); if(!grid)return;
+  const visible=__mediaItems.filter(mediaMatches);
+  const used=__mediaItems.filter(x=>x.used).length;
+  const unused=__mediaItems.length-used;
+  const bytes=__mediaItems.reduce((n,x)=>n+Number(x.metadata?.size||0),0);
+  document.getElementById("mediaTotal")?.replaceChildren(document.createTextNode(__mediaItems.length));
+  document.getElementById("mediaUsed")?.replaceChildren(document.createTextNode(used));
+  document.getElementById("mediaUnused")?.replaceChildren(document.createTextNode(unused));
+  document.getElementById("mediaBytes")?.replaceChildren(document.createTextNode(NamuCMS.formatBytes(bytes)));
+  const title=document.getElementById("mediaResultTitle");
+  if(title)title.textContent=`${visible.length} ${visible.length===1?"file":"files"}`;
+  if(!visible.length){grid.innerHTML=`<div class="media-empty">No media matches this filter.</div>`;return;}
+  grid.innerHTML=visible.map(item=>{
+    const selected=__mediaSelected.has(item.path);
+    const size=NamuCMS.formatBytes(Number(item.metadata?.size||0));
+    const safeName=esc(item.name);
+    const status=item.used?`<span class="media-status used">Used</span>`:`<span class="media-status unused">Unused</span>`;
+    return `<article class="media-card ${selected?"selected":""}">
+      ${!item.used?`<input class="media-check" type="checkbox" aria-label="Select ${safeName}" data-media-select="${esc(item.path)}" ${selected?"checked":""}>`:""}
+      <button type="button" data-media-action="view" data-media-path="${esc(item.path)}" style="border:0;background:none;padding:0;width:100%;cursor:pointer"><img class="media-thumb" src="${esc(item.url)}" alt="${safeName}" loading="lazy"></button>
+      <div class="media-card-body"><div class="media-name" title="${safeName}">${safeName}</div><div class="media-meta">${esc(item.folder)} · ${size}</div>${status}
+      <div class="media-actions"><button class="btn btn-outline btn-small" type="button" data-media-action="view" data-media-path="${esc(item.path)}">Details</button>${!item.used?`<button class="btn btn-danger btn-small" type="button" data-media-action="delete" data-media-path="${esc(item.path)}">Delete</button>`:""}</div></div>
+    </article>`;
+  }).join("");
+  grid.querySelectorAll("[data-media-select]").forEach(cb=>cb.addEventListener("change",()=>{
+    const path=cb.dataset.mediaSelect; if(cb.checked)__mediaSelected.add(path); else __mediaSelected.delete(path); updateMediaSelectionUI();
+    cb.closest(".media-card")?.classList.toggle("selected",cb.checked);
+  }));
+}
+
+function updateMediaSelectionUI(){
+  const btn=document.getElementById("deleteSelectedMedia");
+  if(btn)btn.disabled=__mediaSelected.size===0;
+}
+
+function mediaView(path){
+  const item=__mediaItems.find(x=>x.path===path); if(!item)return;
+  const refs=item.references.length?`<ul class="media-used-list">${item.references.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:`<p class="media-meta">This file is not referenced by the CMS and is safe to delete.</p>`;
+  openModal("Media details",`<div class="media-detail-grid"><img src="${esc(item.url)}" alt="${esc(item.name)}"><div class="media-detail-list"><div><b>Filename</b><span>${esc(item.name)}</span></div><div><b>Path</b><span>${esc(item.path)}</span></div><div><b>Folder</b><span>${esc(item.folder)}</span></div><div><b>Size</b><span>${esc(NamuCMS.formatBytes(Number(item.metadata?.size||0)))}</span></div><div><b>Type</b><span>${esc(item.metadata?.mimetype||"image")}</span></div><div><b>Status</b><span>${item.used?"Used by the website":"Unused"}</span></div></div></div>${item.used?`<strong style="display:block;margin-top:18px">Currently used by</strong>${refs}`:`<div class="media-actions"><button class="btn btn-danger" type="button" data-media-modal-delete="${esc(item.path)}">Delete permanently</button></div>`}`);
+  document.querySelector("[data-media-modal-delete]")?.addEventListener("click",()=>{closeModal();deleteMediaPath(path);});
+}
+
+async function deleteMediaPath(path){
+  const item=__mediaItems.find(x=>x.path===path); if(!item)return;
+  if(item.used){showNotice("This image is currently in use and cannot be deleted.","error");return;}
+  if(!confirm(`Delete ${item.name} permanently from Storage? This cannot be undone.`))return;
+  try{
+    const {error}=await client.storage.from("school-images").remove([path]);
+    if(error)throw error;
+    showNotice("Media deleted successfully.","success");
+    await loadMediaLibrary();
+  }catch(error){showNotice(error?.message||"Could not delete media.","error");}
+}
+
+async function deleteSelectedMedia(){
+  const items=__mediaItems.filter(x=>__mediaSelected.has(x.path) && !x.used);
+  if(!items.length){showNotice("Select unused media to delete.","error");return;}
+  if(!confirm(`Delete ${items.length} selected image${items.length===1?"":"s"} permanently from Storage? This cannot be undone.`))return;
+  try{
+    const {error}=await client.storage.from("school-images").remove(items.map(x=>x.path));
+    if(error)throw error;
+    showNotice(`${items.length} media file${items.length===1?"":"s"} deleted successfully.`,"success");
+    await loadMediaLibrary();
+  }catch(error){showNotice(error?.message||"Could not delete selected media.","error");}
+}
+
+async function uploadMediaLibrary(){
+  const chooser=document.createElement("input"); chooser.type="file"; chooser.accept="image/*"; chooser.multiple=true;
+  chooser.addEventListener("change",async()=>{
+    const files=Array.from(chooser.files||[]); if(!files.length)return;
+    try{
+      let done=0;
+      for(const file of files){showNotice(`Uploading ${done+1} of ${files.length}…`);await NamuCMS.uploadImage(file,"media");done++;}
+      showNotice(`${done} media file${done===1?"":"s"} uploaded.`,"success");
+      await loadMediaLibrary();
+    }catch(error){showNotice(error?.message||"Upload failed.","error");}
+  });
+  chooser.click();
+}
+
+async function mediaPage(){
+  await requireAdmin(); initNav();
+  document.getElementById("refreshMedia")?.addEventListener("click",loadMediaLibrary);
+  document.getElementById("uploadMedia")?.addEventListener("click",uploadMediaLibrary);
+  document.getElementById("deleteSelectedMedia")?.addEventListener("click",deleteSelectedMedia);
+  document.getElementById("mediaSearch")?.addEventListener("input",renderMediaLibrary);
+  document.querySelectorAll("[data-media-filter]").forEach(btn=>btn.addEventListener("click",()=>{
+    __mediaFilter=btn.dataset.mediaFilter||"all";
+    document.querySelectorAll("[data-media-filter]").forEach(b=>b.classList.toggle("active",b===btn));
+    renderMediaLibrary();
+  }));
+  document.getElementById("selectAllMedia")?.addEventListener("click",()=>{
+    document.querySelectorAll("[data-media-select]").forEach(cb=>{cb.checked=true;__mediaSelected.add(cb.dataset.mediaSelect);cb.closest(".media-card")?.classList.add("selected");});
+    updateMediaSelectionUI();
+  });
+  document.getElementById("mediaGrid")?.addEventListener("click",e=>{
+    const btn=e.target.closest("[data-media-action]"); if(!btn)return;
+    const path=btn.dataset.mediaPath;
+    if(btn.dataset.mediaAction==="view")mediaView(path);
+    if(btn.dataset.mediaAction==="delete")deleteMediaPath(path);
+  });
+  await loadMediaLibrary();
+}
