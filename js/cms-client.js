@@ -119,6 +119,14 @@ window.NamuCMS = (() => {
     },
 
     async prepareImage(file) {
+      // SVGs are already tiny and infinitely scalable — rasterizing them on a
+      // canvas would both throw away that scalability AND (see below) strip
+      // transparency, so they're stored as-is rather than run through the
+      // resize pipeline.
+      if (file.type === "image/svg+xml") {
+        return { blob: file, contentType: "image/svg+xml", extension: "svg" };
+      }
+
       const maxDimension = 1800;
       const bitmap = await createImageBitmap(file);
       const scale = Math.min(1, maxDimension / Math.max(bitmap.width, bitmap.height));

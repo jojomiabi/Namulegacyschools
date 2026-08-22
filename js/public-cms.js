@@ -130,7 +130,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
     });
     document.querySelectorAll('[data-setting="logo_url"]').forEach(el=>{
-      if(settings.logo_url) el.src=settings.logo_url;
+      // Previously this only ever set el.src when a logo_url existed, so
+      // removing the logo in Website Settings never propagated here — the
+      // <img> just kept whatever src was baked into the page's HTML. Now it
+      // always reflects the current setting, falling back to the page's
+      // built-in default logo when none is set.
+      if(!el.dataset.defaultSrc) el.dataset.defaultSrc=el.getAttribute("src")||"";
+      el.src=settings.logo_url||el.dataset.defaultSrc;
     });
     if(settings.logo_url){
       const favicon=document.querySelector('link[rel="icon"]');
